@@ -161,6 +161,7 @@ public class CutScene
     rect(0, topOffset, width, gridSize * 1.5);
     rect(0, height - gridSize * 1.5 + bottomOffset, width, gridSize * 1.5);
   }
+  public CutSceneType getCutSceneType() { return cutSceneType; }
   
   public void setCutSceneType(CutSceneType inputType) { this.cutSceneType = inputType; }
   public void updateCutSceneTimer()

@@ -31,6 +31,9 @@ public void initializeGame()
   player = new Player();
   weapon = new Weapon();
   cutScene = new CutScene();
+  startPanel = new StartPanel(width,height);
+  bsPUI = new basicScenePauseUI(width,height);
+  bsUI = new basicSceneUI(width,height,bsPUI);
 }
 
 public void startNewGame()
@@ -48,6 +51,7 @@ public void startNewGame()
   legMob = null;
   boss = null;
   isPaused = false;
+  isShooting = false;
   updateAllArrays();
   
   player = new Player();
@@ -57,6 +61,7 @@ public void startNewGame()
 
 public void updateDirection(boolean inputValue)
 {
+  if(startPanel.nowPage != 1) { return; }
   if((keyCode == 87) || (keyCode == 38)) { up = inputValue; }
   if((keyCode == 83) || (keyCode == 40)) { down = inputValue; } 
   if((keyCode == 65) || (keyCode == 37)) { left = inputValue; }
@@ -172,7 +177,7 @@ public void gameOver()
 {
   isPaused = true;
   gameRunning = false;
-  // unfinished yet
+  startPanel.setNowPage(0);
 }
 
 public void updateObsArr()

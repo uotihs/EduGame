@@ -83,13 +83,12 @@ class StartPanel
 
     public int checkButton()
     {
-        if(startB.checkmouse()) return 1;
+        if(startB.checkmouse()) { startNewGame(); return 1; }
         if(creditB.checkmouse()) return 2;
         return 0;
     }
 
 
 
-
+    public void setNowPage(int inputValue) { this.nowPage = inputValue; }
 }
-

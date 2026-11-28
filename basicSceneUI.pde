@@ -31,7 +31,7 @@ NOTES : you can totally copy this to ur code since ive finished the open and clo
 
 class basicScenePauseUI
 {
-    public boolean isOn;
+    //public boolean isOn;
     public int wid;
     public int hei;
 
@@ -46,7 +46,7 @@ class basicScenePauseUI
     {
         this.wid = wid;
         this.hei = hei;
-        this.isOn = false;
+        //this.isOn = false;
 
         musicSoundBar = new SliderBar(wid/2 + wid/18 , hei/2 - hei/6 - hei/12 ,wid/2,hei/24);
         effectSoundBar = new SliderBar(wid/2 + wid/18 , hei/2 - hei/6 - hei/12 + hei/12 ,wid/2,hei/24);
@@ -55,7 +55,7 @@ class basicScenePauseUI
     public void printUI()
     {
 
-        if(this.isOn)
+        if(isPaused && cutScene.getCutSceneType() == null)
         {
         
             rectMode(CENTER);
@@ -122,16 +122,18 @@ class basicSceneUI{
         if(pauseButton.checkmouse())
         {
             // call pauseUIs on and off
-            this.pauseUI.isOn = !this.pauseUI.isOn;
+            //this.pauseUI.isOn = !this.pauseUI.isOn;
+            isPaused = !isPaused;
         }
         
         
         pauseButton.printButton();
         printSmlMap();
-        printCoin();
+        //printCoin();
         this.pauseUI.printUI();
         
         UpdateValues();
+        rectMode(CORNER);
     }
 
     public void UpdateValues()
@@ -154,6 +156,7 @@ class basicSceneUI{
         rect(hei/12 + 5 ,hei/12 + 5,hei/6-5,hei/6-5);
     }
 
+    /*
     public void printCoin()
     {
         rectMode(CENTER);
@@ -163,5 +166,5 @@ class basicSceneUI{
         text("coin = " + this.coin ,hei/12 + 5  + hei/6 + 5 + hei/15 + 50 ,hei/15);
         
     }
-
+    */
 };
