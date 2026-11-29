@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Random;
 
-public final int[] U = {-1, 0}, D = {1, 0}, L = {0, -1}, R = {0, 1};
+private final int[] U = {-1, 0}, D = {1, 0}, L = {0, -1}, R = {0, 1};
 
 public final int[][][] directions =
   {{U, D, L, R}, {U, D, R, L}, {U, L, D, R}, {U, L, R, D}, {U, R, D, L}, {U, R, L, D},
@@ -14,7 +14,7 @@ public final int[][][] directions =
 public enum TargetType {PLAYER, MOBS}
 public enum TransDir {TUP, TDOWN, TLEFT, TRIGHT}
 public enum HitResult {NOT_HIT, HIT_OBS, HIT_TARGET}
-public enum CutSceneType {FINAL_DOOR_DISPLAY, BOSS_INTRO}
+public enum CutSceneType {FINAL_DOOR_DISPLAY, BOSS_INTRO, GAME_INTRO}
 
 public static <T> T[] appendTo(T[] oldArr, T item)
 {
@@ -31,6 +31,9 @@ public void initializeGame()
   player = new Player();
   weapon = new Weapon();
   cutScene = new CutScene();
+  startPanel = new StartPanel(width,height);
+  bsPUI = new basicScenePauseUI(width,height);
+  bsUI = new basicSceneUI(width,height,bsPUI);
 }
 
 public void startNewGame()
@@ -48,29 +51,29 @@ public void startNewGame()
   legMob = null;
   boss = null;
   isPaused = false;
+  isShooting = false;
   updateAllArrays();
   
   player = new Player();
   weapon = new Weapon();
   cutScene = new CutScene();
+  cutScene.setCutSceneTimer(60);
+  cutScene.setCutSceneType(CutSceneType.GAME_INTRO);
 }
 
 public void updateDirection(boolean inputValue)
 {
+  if(startPanel.nowPage != 1) { return; }
   if((keyCode == 87) || (keyCode == 38)) { up = inputValue; }
   if((keyCode == 83) || (keyCode == 40)) { down = inputValue; } 
   if((keyCode == 65) || (keyCode == 37)) { left = inputValue; }
   if((keyCode == 68) || (keyCode == 39)) { right = inputValue; }
   if(keyCode == 82 && !isPaused) { player.reload(); }
+  if(keyCode == 32 && inputValue) { cutScene.skipOrContinue(); }
   if(keyCode == 69 && inputValue && transitionTimer <= 0 && !player.isDead())
   {
     if(isPaused) { isPaused = false; }
     else { isPaused = true; } 
-  }
-  if(keyCode == 80 && inputValue)
-  {
-    startNewGame();
-    gameRunning = true;
   }
 }
 
@@ -171,8 +174,7 @@ public void starShape(float centerX, float centerY, float starSize)
 public void gameOver()
 {
   isPaused = true;
-  gameRunning = false;
-  // unfinished yet
+  startPanel.setNowPage(0);
 }
 
 public void updateObsArr()
@@ -383,6 +385,7 @@ public void renderBullets()
   
 public void initializeImages()
 {
+  mandarinFont = createFont("font/BoutiqueBitmap9x9_1.93.ttf", 48, false); 
   backgroundImage = loadImage("images/background.png");
   playerImage = loadImage("images/player.png");
   bossHealthBarFrame = loadImage("images/bossHealthBarFrame.png");
