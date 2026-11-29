@@ -1,8 +1,37 @@
 
 public class CutScene
 {
+  private class CutSceneCard
+  {
+    private String cardSpeaker = " ", cardText = " ";
+    private int cardDuration = 0;
+    public CutSceneCard(String inputSpeaker, String inputText, int inputDuration)
+    {
+      this.cardSpeaker = inputSpeaker;
+      this.cardText = inputText;
+      this.cardDuration = inputDuration;
+    }
+    public String getCardSpeaker() { return cardSpeaker; }
+    public String getCardText() { return cardText; }
+    public int getCardDuration() { return cardDuration; }
+  }
+  
   CutSceneType cutSceneType = null;
-  int cutSceneTimer = 0;
+  int cutSceneTimer = 0, cardIndex = 0;
+  boolean canContinue = false;
+  
+  CutSceneCard cards[] = {
+    new CutSceneCard("可憐的學生","明天就要期末考了...\n怎麼不小心睡著了...", 60),
+    new CutSceneCard("可憐的學生","恩？這裡是哪裡？", 30),
+    new CutSceneCard("謎之音", "歡迎來到夢境世界\n挑戰者阿...", 60),
+    new CutSceneCard("謎之音", "你必須透過\n回答寶箱中的問題強化自身\n利用知識的力量戰鬥", 80),
+    new CutSceneCard("謎之音", "打敗數學、物理、化學\n三大區域的Boss\n"+
+      "才能進到黃金的最終大門\n離開夢境世界", 80),
+    new CutSceneCard("謎之音", "哈哈哈哈哈...\n詭異的反派笑聲（？", 30),
+    new CutSceneCard("謎之音","咳）喔對了 以防你不知道\nWASD或方向鍵移動\n滑鼠控制射擊"+
+      "\nR鍵可以換彈\nE鍵暫停喔", 80),
+    new CutSceneCard("可憐的學生","這個怪人是誰啊？\n滑鼠是什麼啊？\n可以養嗎？", 60),
+    new CutSceneCard("可憐的學生", "算了 想辦法打敗Boss\n逃離這個鬼地方吧！", 60)};
   
   public CutScene() {}
   
@@ -18,6 +47,7 @@ public class CutScene
       }
       if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { finalDoorDisplay(); }
       else if(cutSceneType == CutSceneType.BOSS_INTRO) { bossIntro(); }
+      else if(cutSceneType == CutSceneType.GAME_INTRO) { gameIntro(); }
     }
   }
   
@@ -161,13 +191,90 @@ public class CutScene
     rect(0, topOffset, width, gridSize * 1.5);
     rect(0, height - gridSize * 1.5 + bottomOffset, width, gridSize * 1.5);
   }
+  
+  private void gameIntro()
+  {
+    if(cardIndex == cards.length - 1 && cutSceneTimer == 0 && canContinue)
+    {
+      isPaused = false;
+      cutSceneType = null;
+      return;
+    }
+    if(cutSceneTimer == 0 && canContinue)
+    {
+      cardIndex += 1;
+      canContinue = false;
+      cutSceneTimer = cards[cardIndex].getCardDuration();
+    }
+    fill(#000000);
+    rect(0, 0, width, height);
+    typewriter(cards[cardIndex]);
+  }
+  
+  private void typewriter(CutSceneCard thisCard)
+  {
+    pushMatrix();
+    translate(width / 2.0, height / 2.0);
+    textFont(mandarinFont);
+    textSize(50);
+    fill(255);
+  
+    String fullText = thisCard.getCardText();
+    String[] lines = split(fullText, "\n");
+  
+    float maxWidth = 0;
+    for(String line : lines)
+    {
+      float w = textWidth(line);
+      if (w > maxWidth) {  maxWidth = w; }
+    }
+  
+    float anchorY = max(250, height * 0.35); 
+  
+    textAlign(CENTER, CENTER);
+    text(thisCard.getCardSpeaker() + "：", 0, -anchorY);
+
+    float lineSpacing = 75;
+    float textStartY = -((lines.length - 1) / 2.0) * lineSpacing;
+
+    float progress = 1.0 - ((float)cutSceneTimer / thisCard.getCardDuration());
+    int nowLength = (int)(constrain(progress, 0, 1) * fullText.length());
+    String[] visibleLines = split(fullText.substring(0, nowLength), "\n");
+
+    textAlign(LEFT, CENTER);
+    for (int i = 0; i < visibleLines.length; i++)
+    {
+      float lineY = textStartY + i * lineSpacing;
+      text(visibleLines[i], -maxWidth / 2.0, lineY);
+    }
+
+    if(cutSceneTimer == 0)
+    {
+      float wave = sin(frameCount * 0.08);
+      float floatY = wave * 5;
+      textAlign(CENTER, CENTER);
+      textSize(32);
+      fill(255);
+      text("[ SPACE \uEA88 ]", 0, anchorY + floatY);
+    }
+    popMatrix();
+  }
+  
   public CutSceneType getCutSceneType() { return cutSceneType; }
   
+  public void setCutSceneTimer(int inputValue) { this.cutSceneTimer = inputValue; }
   public void setCutSceneType(CutSceneType inputType) { this.cutSceneType = inputType; }
+  public void skipOrContinue()
+  {
+    if(cutSceneType != CutSceneType.GAME_INTRO) { return; }
+    if(cutSceneTimer != 0) { cutSceneTimer = 0; }
+    else { canContinue = true; }
+  }
   public void updateCutSceneTimer()
   {
     this.cutSceneTimer = max(cutSceneTimer - 1, 0);
-    if(cutSceneTimer == 0 && cutSceneType != null)
+    if(cutSceneTimer == 0 && cutSceneType != null
+      && cutSceneType != CutSceneType.GAME_INTRO)
     {
       isPaused = false;
       cutSceneType = null;

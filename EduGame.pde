@@ -17,7 +17,7 @@ Mob legMob = null;
 Boss boss = null;
 CutScene cutScene;
 boolean up = false, down = false, left = false,
-  right = false, isShooting = false, isPaused = false, gameRunning = false;
+  right = false, isShooting = false, isPaused = false;
 
 ArrayList<Mob> mobArr;
 ArrayList<Mob>[] mobGridArr;
@@ -27,6 +27,7 @@ ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
 PImage backgroundImage, playerImage, bossHealthBarFrame;
 PImage[] tiles = new PImage[16], bulletImages = new PImage[6],
   mobImages = new PImage[18], weaponImages = new PImage[4], wordCards = new PImage[3];
+PFont mandarinFont;
 
 StartPanel startPanel;
 basicScenePauseUI bsPUI;
