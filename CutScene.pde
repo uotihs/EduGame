@@ -20,6 +20,10 @@ public class CutScene
   int cutSceneTimer = 0, cardIndex = 0;
   boolean canContinue = false;
   
+  CutSceneCard gameOverCard = new CutSceneCard("：Game Over", "挑戰失敗..."+
+    "\n一覺醒來什麼都記不得了\n期末考哭哭", 60),
+    winCard = new CutSceneCard("：You Won", "挑戰成功！"+
+    "\n完全學會了夢境中的知識\n期末考拿了100分！", 60);
   CutSceneCard cards[] = {
     new CutSceneCard("可憐的學生","明天就要期末考了...\n怎麼不小心睡著了...", 60),
     new CutSceneCard("可憐的學生","恩？這裡是哪裡？", 30),
@@ -48,6 +52,8 @@ public class CutScene
       if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { finalDoorDisplay(); }
       else if(cutSceneType == CutSceneType.BOSS_INTRO) { bossIntro(); }
       else if(cutSceneType == CutSceneType.GAME_INTRO) { gameIntro(); }
+      else if(cutSceneType == CutSceneType.GAME_OVER) { gameOverCutScene(); }
+      else if(cutSceneType == CutSceneType.WIN) { winCutScene(); }
     }
   }
   
@@ -196,8 +202,10 @@ public class CutScene
   {
     if(cardIndex == cards.length - 1 && cutSceneTimer == 0 && canContinue)
     {
+      cardIndex = 0;
       isPaused = false;
       cutSceneType = null;
+      canContinue = false;
       return;
     }
     if(cutSceneTimer == 0 && canContinue)
@@ -209,6 +217,64 @@ public class CutScene
     fill(#000000);
     rect(0, 0, width, height);
     typewriter(cards[cardIndex]);
+  }
+  
+  private void gameOverCutScene()
+  {
+    if(cutSceneTimer == 0 && canContinue)
+    {
+      isPaused = false;
+      cutSceneType = null;
+      canContinue = false;
+      startPanel.setNowPage(0);
+      return;
+    }
+    fill(#000000);
+    rect(0, 0, width, height);
+    typewriter(gameOverCard);
+  }
+  
+  private void winCutScene()
+  {
+    if(cutSceneTimer == 0 && canContinue)
+    {
+      isPaused = false;
+      cutSceneType = null;
+      canContinue = false;
+      startPanel.setNowPage(0);
+      return;
+    }
+    fill(#000000);
+    rect(0, 0, width, height);
+    
+    float g1[] = updateGraph(frameCount * 0.015),
+      g2[] = updateGraph(frameCount * 0.026);
+    
+    pushStyle();
+    imageMode(CENTER);
+    
+    pushMatrix();
+    translate(g1[0], g1[1]);
+    rotate(g1[2]);
+    image(playerImage, 0, 0, gridSize * 2, gridSize * 2);
+    popMatrix();
+    
+    pushMatrix();
+    
+    translate(g2[0], g2[1]);
+    rotate(g2[2]);
+    image(mobImages[3], 0, 0, gridSize * 2, gridSize * 2);
+    popMatrix();
+    popStyle();
+    
+    typewriter(winCard);
+  }
+  
+  private float[] updateGraph(float t)
+  {
+    return new float[] {map(sin(t * 1.1) + sin(t * 0.43), -2, 2, 0, width),
+      map(cos(t * 0.8) + sin(t * 0.37), -2, 2, 0, height),
+      (t * 0.5 + sin(t * 0.3)) % TWO_PI};
   }
   
   private void typewriter(CutSceneCard thisCard)
@@ -232,7 +298,8 @@ public class CutScene
     float anchorY = max(250, height * 0.35); 
   
     textAlign(CENTER, CENTER);
-    text(thisCard.getCardSpeaker() + "：", 0, -anchorY);
+    String thisSpeaker = thisCard.getCardSpeaker();
+    if(thisSpeaker != "") { text(thisSpeaker + "：", 0, -anchorY); }
 
     float lineSpacing = 75;
     float textStartY = -((lines.length - 1) / 2.0) * lineSpacing;
@@ -266,15 +333,16 @@ public class CutScene
   public void setCutSceneType(CutSceneType inputType) { this.cutSceneType = inputType; }
   public void skipOrContinue()
   {
-    if(cutSceneType != CutSceneType.GAME_INTRO) { return; }
+    if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY
+      || cutSceneType == CutSceneType.BOSS_INTRO || cutSceneType == null) { return; }
     if(cutSceneTimer != 0) { cutSceneTimer = 0; }
     else { canContinue = true; }
   }
   public void updateCutSceneTimer()
   {
     this.cutSceneTimer = max(cutSceneTimer - 1, 0);
-    if(cutSceneTimer == 0 && cutSceneType != null
-      && cutSceneType != CutSceneType.GAME_INTRO)
+    if(cutSceneTimer == 0 && (cutSceneType == CutSceneType.BOSS_INTRO
+      || cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY))
     {
       isPaused = false;
       cutSceneType = null;

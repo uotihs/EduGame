@@ -14,7 +14,7 @@ public final int[][][] directions =
 public enum TargetType {PLAYER, MOBS}
 public enum TransDir {TUP, TDOWN, TLEFT, TRIGHT}
 public enum HitResult {NOT_HIT, HIT_OBS, HIT_TARGET}
-public enum CutSceneType {FINAL_DOOR_DISPLAY, BOSS_INTRO, GAME_INTRO}
+public enum CutSceneType {FINAL_DOOR_DISPLAY, BOSS_INTRO, GAME_INTRO, GAME_OVER, WIN}
 
 public static <T> T[] appendTo(T[] oldArr, T item)
 {
@@ -57,8 +57,8 @@ public void startNewGame()
   player = new Player();
   weapon = new Weapon();
   cutScene = new CutScene();
-  cutScene.setCutSceneTimer(60);
   cutScene.setCutSceneType(CutSceneType.GAME_INTRO);
+  cutScene.setCutSceneTimer(60);
 }
 
 public void updateDirection(boolean inputValue)
@@ -174,7 +174,14 @@ public void starShape(float centerX, float centerY, float starSize)
 public void gameOver()
 {
   isPaused = true;
-  startPanel.setNowPage(0);
+  cutScene.setCutSceneType(CutSceneType.GAME_OVER);
+  cutScene.setCutSceneTimer(60);
+}
+
+public void wonGame()
+{
+  isPaused = true;
+  cutScene.setCutSceneType(CutSceneType.WIN);
 }
 
 public void updateObsArr()
@@ -586,6 +593,7 @@ public void updateTransition()
       player.setPlayerX((width - playerSize) / 2);
       player.setPlayerY((height - playerSize) / 2);
     }
+    if(roomDisData[currentRow][currentColumn] == 41) { wonGame(); }
     weapon.updateWeapon();
   }
 }
