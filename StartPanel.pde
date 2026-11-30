@@ -19,19 +19,17 @@ class StartPanel
 
         //============================//
         //                            //
-        backGround = loadImage("images/startPanelBG.png");//
+        backGround = loadImage("images/startPanelBackground.png");//
         //                            //
         //============================//
 
-        startB = new Button("startGame",wid/5,hei/5+hei/10,wid/4,hei/10);
-        creditB = new Button("credit",wid/5,hei/5+hei/10+hei/6,wid/4,hei/10);
+        startB = new Button("開始遊戲",wid * 6 / 7,hei/3 - hei/10,wid/4,hei/10);
+        creditB = new Button("分工表",wid * 6 / 7,hei/2 - hei/8,wid/4,hei/10);
         backCreditB = new Button("ll",wid - wid/10 , hei/10 + 10 ,wid/10,hei/10);
     }
 
     public void draw()
     {        
-        
-
         pushMatrix();
         translate(0,0);
         
@@ -39,27 +37,24 @@ class StartPanel
         {
             //============================//
             //                            //
-            image(backGround,0,0);        //
+            image(backGround,0,0, wid, hei); //
             //                            //
             //============================//
-            fill(99 , 75 , 47);
-            textSize(70);
-            text("MAKE A GOOD GAME-DEMO",wid/2,hei/8);
             
+            textFont(mandarinFont);
+            textSize(80);
+            /*fill(#4B692F);
+            noStroke();
+            rect(gridSize * 4, gridSize * 0.23, gridSize * 8, gridSize * 1.15, 20);*/
+            fill(#2B3C0C);
+            text("退選學生的獨語", gridSize * 7.5, gridSize * 0.75);
             
             startB.printButton(10, 99 , 75 , 47 , 153 ,126, 95, 40, 99 , 75 , 47);
             creditB.printButton(10, 99 , 75 , 47 , 153 ,126, 95, 40 ,99 , 75 , 47);
 
             nowPage = checkButton();
-
-
         }
-        else if(nowPage == 1) // start
-        {
-
-            // join your game!
-
-        }
+        else if(nowPage == 1) {}
         else if(nowPage == 2) // credit
         {
             noStroke();
@@ -76,9 +71,6 @@ class StartPanel
         }
         rectMode(CORNER);
         popMatrix();
-
-
-
     }
 
     public int checkButton()

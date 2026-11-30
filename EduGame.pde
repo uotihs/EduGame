@@ -25,13 +25,13 @@ ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
   splitParentArr = new ArrayList<Bullet> ();
 
 PImage backgroundImage, playerImage, bossHealthBarFrame;
-PImage[] tiles = new PImage[16], bulletImages = new PImage[6],
+PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
   mobImages = new PImage[18], weaponImages = new PImage[4], wordCards = new PImage[3];
 PFont mandarinFont;
 
 StartPanel startPanel;
 basicScenePauseUI bsPUI;
-basicSceneUI bsUI;
+basicSceneUI bsUI; 
 
 void setup()
 {
@@ -85,7 +85,7 @@ void draw()
     updateTransition();
     renderRoomTransition();
   }
-  else
+  if(transitionTimer <= 0 || bossKilled == 3)
   {
     cutScene.renderCutScene();
     cutScene.updateCutSceneTimer();
@@ -94,4 +94,4 @@ void draw()
 
 void keyPressed() { updateDirection(true); }
 void keyReleased() { updateDirection(false); }
-void mousePressed() { if(!isPaused) {isShooting = true; } }
+void mousePressed() { if(!isPaused) { isShooting = true; } }

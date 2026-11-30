@@ -21,6 +21,7 @@ public class Player
     playerHealth = maxPlayerHealth;
     playerAmmos = maxAmmos;
     reloadTimer = reloadDuration;
+    isShooting = false;
   }
   
   public void move()
@@ -164,6 +165,8 @@ public class Player
   
   public void shoot()
   {
+    if(transitionTimer > 0 || cutScene.getCutSceneType() != null
+      || isPaused) { return; }
     if(isShooting)
     { 
       if(playerAmmos > 0)

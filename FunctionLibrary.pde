@@ -51,7 +51,6 @@ public void startNewGame()
   legMob = null;
   boss = null;
   isPaused = false;
-  isShooting = false;
   updateAllArrays();
   
   player = new Player();
@@ -182,6 +181,7 @@ public void wonGame()
 {
   isPaused = true;
   cutScene.setCutSceneType(CutSceneType.WIN);
+  transitionTimer = 0;
 }
 
 public void updateObsArr()
@@ -401,6 +401,7 @@ public void initializeImages()
   PImage bullets = loadImage("images/bullets.png");
   PImage mobs = loadImage("images/mobs.png");
   PImage words = loadImage("images/wordCards.png");
+  PImage pause = loadImage("images/pauseButton.png");
   for(int i=0; i < tiles.length; i++)
   {
     tiles[i] = spritesheet.get(tileSize * i, 0, tileSize, tileSize);
@@ -420,6 +421,10 @@ public void initializeImages()
   for(int i = 0; i < wordCards.length; i++)
   {
     wordCards[i] = words.get(0, tileSize * i, tileSize * 3, tileSize); 
+  }
+  for(int i = 0; i < pauseButtonImages.length; i++)
+  {
+    pauseButtonImages[i] = pause.get(tileSize * i, 0, tileSize, tileSize); 
   }
 }
 
