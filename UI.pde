@@ -118,6 +118,22 @@ public class Button{
         
         
       }
+      
+      public void renderPauseButton()
+      {
+        //checkmouse()
+        pushStyle();
+        imageMode(CENTER);
+        int thisImageIndex;
+        
+        if(pressed) { thisImageIndex = 2; }
+        else if(onit) { thisImageIndex = 1; }
+        else { thisImageIndex = 0; }
+        
+        image(pauseButtonImages[thisImageIndex], centerx, centery, width1, height1);
+        popStyle();
+      }
+      
       public boolean checkmouse()
       {
         if(mouseX >= this.centerx - this.width1/2 && mouseX <= this.centerx + this.width1/2 && mouseY >= this.centery - this.height1/2 && mouseY <= this.centery + this.height1/2 )

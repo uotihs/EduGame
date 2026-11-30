@@ -41,20 +41,18 @@ public class CutScene
   
   public void renderCutScene()
   {
-    if(cutSceneType != null)
+    if(cutSceneType == null) { return; }
+    if(cutSceneTimer == 0)
     {
-      if(cutSceneTimer == 0)
-      {
-        isPaused = true;
-        if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { cutSceneTimer = 60; }
-        else if(cutSceneType == CutSceneType.BOSS_INTRO) { cutSceneTimer = 30; }
-      }
-      if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { finalDoorDisplay(); }
-      else if(cutSceneType == CutSceneType.BOSS_INTRO) { bossIntro(); }
-      else if(cutSceneType == CutSceneType.GAME_INTRO) { gameIntro(); }
-      else if(cutSceneType == CutSceneType.GAME_OVER) { gameOverCutScene(); }
-      else if(cutSceneType == CutSceneType.WIN) { winCutScene(); }
+      isPaused = true;
+      if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { cutSceneTimer = 60; }
+      else if(cutSceneType == CutSceneType.BOSS_INTRO) { cutSceneTimer = 30; }
     }
+    if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { finalDoorDisplay(); }
+    else if(cutSceneType == CutSceneType.BOSS_INTRO) { bossIntro(); }
+    else if(cutSceneType == CutSceneType.GAME_INTRO) { gameIntro(); }
+    else if(cutSceneType == CutSceneType.GAME_OVER) { gameOverCutScene(); }
+    else if(cutSceneType == CutSceneType.WIN) { winCutScene(); }
   }
   
   private void finalDoorDisplay()

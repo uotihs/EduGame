@@ -127,7 +127,7 @@ class basicSceneUI{
         }
         
         
-        pauseButton.printButton();
+        pauseButton.renderPauseButton();
         printSmlMap();
         //printCoin();
         this.pauseUI.printUI();
