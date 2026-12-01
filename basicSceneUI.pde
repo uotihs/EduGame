@@ -72,6 +72,7 @@ class basicScenePauseUI
                 MusicSoundValue = musicSoundBar.nowValue();
 
                 // assign the value to the music player 
+                Music.MusicVolumeChange(MusicSoundValue/100);
 
             }
             if(effectSoundBar != null)
@@ -81,6 +82,7 @@ class basicScenePauseUI
                 EffectSoundValue = effectSoundBar.nowValue();
 
                 // assign the value to the music player 
+                Music.EffectVolumeChange(EffectSoundValue/100);
             }
 
 
