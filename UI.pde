@@ -130,7 +130,17 @@ public class Button{
         else if(onit) { thisImageIndex = 1; }
         else { thisImageIndex = 0; }
         
+        if(player.getPlayerX() > width - gridSize * 2.5 
+          && player.getPlayerY() < gridSize * 2.5)
+        {
+          float d = dist(player.getPlayerX(), player.getPlayerY(),
+            width - gridSize, gridSize);
+          float alpha = max(min(map(d, 0, gridSize * 2, 70, 255), 255), 70);
+          tint(255, alpha);
+        }
+        
         image(pauseButtonImages[thisImageIndex], centerx, centery, width1, height1);
+        noTint();
         popStyle();
       }
       

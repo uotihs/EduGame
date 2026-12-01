@@ -396,6 +396,7 @@ public void initializeImages()
   backgroundImage = loadImage("images/background.png");
   playerImage = loadImage("images/player.png");
   bossHealthBarFrame = loadImage("images/bossHealthBarFrame.png");
+  miniMapImage = loadImage("images/minimap.png");
   int tileSize = 128;
   PImage spritesheet = loadImage("images/spritesheet.png");
   PImage bullets = loadImage("images/bullets.png");

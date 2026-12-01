@@ -24,7 +24,7 @@ ArrayList<Mob>[] mobGridArr;
 ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
   splitParentArr = new ArrayList<Bullet> ();
 
-PImage backgroundImage, playerImage, bossHealthBarFrame;
+PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage;
 PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
   mobImages = new PImage[18], weaponImages = new PImage[4], wordCards = new PImage[3];
 PFont mandarinFont;

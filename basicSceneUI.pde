@@ -102,7 +102,6 @@ class basicSceneUI{
     public basicScenePauseUI pauseUI;
     public int wid;
     public int hei;
-    public int coin = 0;
     public float musicSoundval = 50;
     public float effectSoundVal = 50;
 
@@ -144,29 +143,22 @@ class basicSceneUI{
         effectSoundVal = this.pauseUI.EffectSoundValue;
     }
 
-    public void addCoin(int addCoin)
-    {
-        this.coin += addCoin;
-    }
-
     public void printSmlMap()
     {
-        rectMode(CENTER);
-        fill(200,200,200);
-        rect(hei/12 + 5,hei/12 + 5,hei/6,hei/6);
-        fill(50,50,50);
-        rect(hei/12 + 5 ,hei/12 + 5,hei/6-5,hei/6-5);
-    }
-
-    /*
-    public void printCoin()
-    {
-        rectMode(CENTER);
-        fill(#f7d96d);
-        rect(hei/12 + 5  + hei/6 + 5,hei/15,hei/15,hei/15);
-        textAlign(CENTER, CENTER);
-        text("coin = " + this.coin ,hei/12 + 5  + hei/6 + 5 + hei/15 + 50 ,hei/15);
+        if(player.getPlayerX() < gridSize * 2.5 
+          && player.getPlayerY() < gridSize * 2.5)
+        {
+          float d = dist(player.getPlayerX(), player.getPlayerY(),
+            gridSize, gridSize);
+          float alpha = max(min(map(d, 0, gridSize * 2, 70, 255), 255), 70);
+          tint(255, alpha);
+        }
+        // 31 25
+        imageMode(CORNER);
+        image(miniMapImage, 10, 10, 155, 125);
         
+        fill(#58D130);
+        rect(15 + currentColumn * 30, 15 + (currentRow - 1) * 30, 25, 25);
+        noTint();
     }
-    */
 };
