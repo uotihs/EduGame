@@ -410,9 +410,11 @@ public class Mob
   private void displayHealthPointBar()
   {
     fill(#58090A);
+    if(hitTimer <= 4 && hitTimer > 0) { fill(#E8070B); }
     rect(mobX - 5, mobY - gridSize / 5 - 5,
       gridSize + 10, gridSize / 5);
     fill(#E8070B);
+    if(hitTimer <= 4 && hitTimer > 0) { fill(#FFDBDC); }
     rect(mobX, mobY - gridSize / 5 - 1,
       gridSize * ((float)mobHealth / initMobHealth), gridSize / 10);
   }
@@ -431,7 +433,7 @@ public class Mob
   public void setMobSpeed(int inputValue) { this.speed = inputValue; }
   public void addMobHealth(int inputValue)
   {
-    this.mobHealth = max(mobHealth + inputValue, 0);
+    this.mobHealth = min(max(mobHealth + inputValue, 0), initMobHealth);
   }
   public void addAttackCooldown(int inputValue)
   { 

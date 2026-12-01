@@ -213,13 +213,24 @@ public class Boss
   
   public void renderBossHealthBar()
   {
+    float dy = abs(player.getPlayerY() - gridSize), alpha = 0;
+    if(dy < gridSize * 2)
+    {
+      alpha = max(min(map(dy, 0, gridSize * 2, 70, 255), 255), 70);
+      tint(255, alpha);
+    }
+    
     image(bossHealthBarFrame, gridSize * 2, 0,
       gridSize * 7, gridSize);
+      
     fill(#E8070B);
+    if(legMob.getHitTimer() <= 4 && legMob.getHitTimer() > 0) { fill(#FFDBDC); }
     rect(gridSize * 3, gridSize * (7.0 / 16),
       gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
       gridSize / 8);
+    
     image(wordCards[bossType], gridSize * 2, 0, gridSize * 3, gridSize);
+    noTint();
   }
   
   public void addAttackCooldown(int inputValue)

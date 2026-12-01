@@ -216,9 +216,11 @@ public class Player
   private void displayHealthPointBar()
   {
     fill(#204D17);
+    if(hitTimer <= 10 && hitTimer > 6) { fill(#16400D); }
     rect(playerX - 5, playerY - gridSize / 5 - 17,
       gridSize + 10, gridSize / 5);
     fill(#2EDB09);
+    if(hitTimer <= 10 && hitTimer > 6) { fill(#40A52A); }
     rect(playerX, playerY - gridSize / 5 - 13,
       gridSize * ((float)playerHealth / maxPlayerHealth), gridSize / 10);
   }
