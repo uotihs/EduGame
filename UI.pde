@@ -81,7 +81,7 @@ public class Button{
         if(onit)fill(#D8D8D8);
         if(pressed)fill(#5D5C5C);
         rectMode(CENTER);
-        rect(this.centerx,this.centery,this.width1,this.height1);
+        rect(this.centerx,this.centery,this.width1,this.height1,20);
         
         if(word!=null)
         {
