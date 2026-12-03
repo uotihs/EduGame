@@ -23,8 +23,8 @@ class StartPanel
         //                            //
         //============================//
 
-        startB = new Button("開始遊戲",wid * 6 / 7,hei/3 - hei/7 + 5,wid/4,hei/10);
-        creditB = new Button("分工表",wid * 6 / 7,hei/2 - hei/6 - 10,wid/4,hei/10);
+        startB = new Button("開始遊戲",wid * 6 / 7 - 2,hei/3 - hei/7 + 5,wid/4,hei/10);
+        creditB = new Button("分工表",wid * 6 / 7 - 2,hei/2 - hei/6 - 10,wid/4,hei/10);
         backCreditB = new Button("ll",wid - wid/10 , hei/10 + 10 ,wid/10,hei/10);
     }
 
@@ -47,12 +47,12 @@ class StartPanel
             noStroke();
             rect(gridSize * 4, gridSize * 0.23, gridSize * 8, gridSize * 1.15, 20);*/
             String title = "退選學生的獨語";
-            fill(#618919);
+            fill(#3D521C );
             noStroke();
             rectMode(CENTER);
             rect(gridSize * 8.3 + 1, gridSize * 0.75 + 1, 
               textWidth(title) + 5, g.textLeading + 2);
-            fill(#2B3C0C);
+            fill(#85c526);
             text(title, gridSize * 8.3 + 3, gridSize * 0.75);
             
             startB.printButton(10, 99 , 75 , 47 , 153 ,126, 95, 40, 99 , 75 , 47);
