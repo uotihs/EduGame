@@ -1,32 +1,46 @@
 /*=========================================================================================
 usage:
-
+*
 QuizUI quiz;
+
 
 void setup()
 {
 
     quiz = new QuizUI();
 
-    quiz.ask("you like NewTon?", "Yes", "Yesyes", "very Yes", choice -> {
-    if (choice == 1) print("1");
-    if (choice == 2) print("2");
-    if (choice == 3) print("3");
-    });
+    quiz.ask(
 
+      "you like NewTon?", "Yes", "Yesyes", "very Yes",
+      "you like einstein?" , "yes","no","owo",
+      "you like epstein?" ,"y","yy","yyy" ,
+
+      choice -> {
+        if (choice == 1) print("1");
+        if (choice == 2) print("2");
+        if (choice == 3) print("3");
+      }
+
+    );
 
 }
+
+
+
 // its a body-based method 
 //(or lambda in java i forgot its technical term but it does not matters just mention)
 
 void draw()
 {
 
+
     quiz.display(color(100,150,50));  // the Color is for BackGroundColor!
     
 
 }
+
 */
+
 
 //=========================================================================================//
 
@@ -37,28 +51,90 @@ interface AnswerHandler {
 }
 
 class QuizUI {
-  Question current;
+  Question[] current;
   AnswerHandler handler;
 
-  void ask(String title, String a, String b, String c, AnswerHandler onAnswer) {
-    current = new Question(title, a, b, c, width, height);
+  public int aniTime = 0;
+  public int chozenDiff = -1;
+  public Button[] diffBut;
+  public int wid = width;
+  public int hei = height;
+
+  void ask(
+  String title, String a, String b, String c, 
+  String title2, String a2, String b2, String c2, 
+  String title3, String a3, String b3, String c3, 
+  AnswerHandler onAnswer
+  ) 
+  {
+    current = new Question[] 
+    {
+      new Question(title, a, b, c, width, height),
+      new Question(title2, a2, b2, c2, width, height),
+      new Question(title3, a3, b3, c3, width, height),
+    };
+
+
     handler = onAnswer;
   }
 
   public QuizUI(){
+    
+    diffBut = new Button[]
+    {
+      new Button("簡單",this.wid/4,this.hei/10,wid/5,hei/8 ),
+      new Button("中等",this.wid/4 + this.wid/5 + this.wid/20 ,this.hei/10,wid/5,hei/8 ),
+      new Button("困難",this.wid/4 + 2*this.wid/5 + 2*this.wid/20,this.hei/10,wid/5,hei/8 )
+    };
 
   }
 
-  public QuizUI(String title, String a, String b, String c, AnswerHandler onAnswer) {
-    current = new Question(title, a, b, c, width, height);
-    handler = onAnswer;
+  void displayDiffChoose()
+  {
+    pushMatrix();
+    pushStyle();
+    rectMode(CENTER);
+
+    aniTime+=2;
+    for(int i = 0 ; i < 3 ; i++)
+    {
+      if(aniTime <= wid/10)
+        diffBut[i].centery = aniTime;
+
+      noStroke();
+      fill(107, 71, 30);
+      rect( diffBut[i].centerx , 0 , 10 ,diffBut[i].centery);
+
+      diffBut[i].printButton( 5 ,107, 71, 30, 138, 108, 76 , 25 , 0 , 0 , 0);
+
+      if(diffBut[i].checkmouse())
+        chozenDiff = i;
+      
+
+    }
+
+    popMatrix();
+    popStyle();
+
   }
 
   void display(color BackGroundColor) {
+    
     if (current == null) return;
 
-    current.Draw(BackGroundColor);
-    int choice = current.DetectAns();
+    if (chozenDiff == -1) 
+    {
+      displayDiffChoose();
+      return;
+    
+    }
+
+
+
+
+    current[chozenDiff].Draw(BackGroundColor);
+    int choice = current[chozenDiff].DetectAns();
+
     if (choice <= 0) return;
 
     AnswerHandler finished = handler;
@@ -70,6 +146,13 @@ class QuizUI {
     // in case anyone doesnt know
   }
 }
+
+
+
+
+
+
+
 
 
 public class Question
@@ -92,6 +175,8 @@ public class Question
   
    int butHei;
    boolean AnimationDone = false;
+   
+
 
   public Question(String questionText,String answer1,String answer2,String answer3,int w,int h)
   {
@@ -108,9 +193,11 @@ public class Question
     this.ans1 = new Button(answer1,this.wid/4,this.hei/2- this.hei/30,w/5,h/8 );
     this.ans2 = new Button(answer2,this.wid/4 + this.wid/5 + this.wid/20 ,this.hei/2- this.hei/30,w/5,h/8 );
     this.ans3 = new Button(answer3,this.wid/4 + 2*this.wid/5 + 2*this.wid/20,this.hei/2- this.hei/30,w/5,h/8 );
-    
+
   }
   
+
+
   public void Draw(color BackGroundColor)
   {
 
