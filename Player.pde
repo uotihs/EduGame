@@ -269,9 +269,17 @@ public class Player
   }
   public void addPlayerHealth(int inputValue)
   {
-    if(hitTimer == 0)
+    if(hitTimer == 0 || inputValue > 0)
     {
       this.playerHealth = min(max(playerHealth + inputValue, 0), maxPlayerHealth);
+    }
+    if(inputValue > 0)
+    {
+      particleHandler.addHealing(playerX + playerSize / 2, playerY + playerSize / 2); 
+    }
+    else
+    {
+      particleHandler.addBleed(playerX + playerSize / 2, playerY + playerSize / 2);
     }
   }
 }

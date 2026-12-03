@@ -6,7 +6,6 @@ ObstacleData[][][] obsData;
 
 boolean[] obsArr;
 final int rows = 7, columns = 9;
-Random rand = new Random();
 
 float gridSize, transitionTimer = 0;
 TransDir transDir;
@@ -16,6 +15,7 @@ Weapon weapon;
 Mob legMob = null;
 Boss boss = null;
 CutScene cutScene;
+Particles particleHandler;
 boolean up = false, down = false, left = false,
   right = false, isShooting = false, isPaused = false;
 
@@ -74,10 +74,11 @@ void draw()
   renderMobs();
   player.renderPlayer();
   weapon.renderWeapon();
+  renderBossHealthBar();
+  if(!isPaused && transitionTimer <= 0) { particleHandler.move(); }
   
   popMatrix();
   
-  renderBossHealthBar();
   if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
   bsUI.printUI();
   if(transitionTimer > 0)

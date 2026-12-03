@@ -25,7 +25,6 @@ void setup() {
 
 
 import processing.sound.*;
-import java.util.ArrayList;
 
 public static class Music {
   private final SoundFile sound;

@@ -22,7 +22,7 @@ public class Mob
     this.initMobHealth = mobdata.getMobHealth();
     this.mobHealth = initMobHealth;
     this.mobSize = gridSize;
-    this.randSeed = rand.nextInt(24);
+    this.randSeed = int(random(0, 24));
     this.mobType = (roomDisData[currentRow][currentColumn] / 10 - 1) * 2;
     updateRC();
     updatePath();
@@ -423,6 +423,7 @@ public class Mob
   
   public float getMobX() { return mobX; }
   public float getMobY() { return mobY; }
+  public float getMobSize() { return mobSize; }
   public int getMobHealth() { return mobHealth; }
   public int getInitMobHealth() { return initMobHealth; }
   public int getPreRow() { return preRow; }
@@ -434,6 +435,7 @@ public class Mob
   public void addMobHealth(int inputValue)
   {
     this.mobHealth = min(max(mobHealth + inputValue, 0), initMobHealth);
+    particleHandler.addBleed(mobX + mobSize / 2, mobY + mobSize / 2);
   }
   public void addAttackCooldown(int inputValue)
   { 
@@ -501,7 +503,7 @@ public class Boss
   
   private void physicsBossAttack()
   {
-    int randNum = rand.nextInt(10);
+    int randNum = int(random(10));
     if(randNum < 2) { wideRangeAttack(); }
     else if(randNum < 5) { narrowRangeAttack(); }
     else if(randNum < 9) { traceBulletAttack(); }
@@ -510,7 +512,7 @@ public class Boss
   
   private void mathBossAttack()
   {
-    int randNum = rand.nextInt(10);
+    int randNum = int(random(10));
     if(randNum < 7)
     {
       if(legMob.thisCanSeePlayer()) { chargeAttack(); }
@@ -521,7 +523,7 @@ public class Boss
   
   private void chemistryBossAttack()
   {
-    int randNum = rand.nextInt(10);
+    int randNum = int(random(10));
     if(randNum < 4)
     {
       if(mobArr.size() == 0) { summonMobs(); }
@@ -607,7 +609,7 @@ public class Boss
   
   private void summonMobs()
   {
-    int steps = rand.nextInt(3) + 1;
+    int steps = int(random(3)) + 1;
     for(int i = 0; i < steps; i++)
     {
       float thisAngle = (float)PI / steps * i;
@@ -635,6 +637,10 @@ public class Boss
   private void healing()
   {
     legMob.addMobHealth(30); 
+    particleHandler.addHealing(bossX, bossY);
+    particleHandler.addHealing(
+        gridSize * 3 + gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
+        gridSize * (7.0 / 16) + gridSize / 8);
   }
   
   public void teleportToLegMob()
@@ -673,6 +679,12 @@ public class Boss
     rect(gridSize * 3, gridSize * (7.0 / 16),
       gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
       gridSize / 8);
+    if(legMob.getHitTimer() == 4)
+    {
+      particleHandler.addBleed(
+        gridSize * 3 + gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
+        gridSize * (7.0 / 16) + gridSize / 8);
+    }
     
     image(wordCards[bossType], gridSize * 2, 0, gridSize * 3, gridSize);
     noTint();

@@ -34,6 +34,11 @@ public class Bullet
     damageTargets();
     bulletX += stepX;
     bulletY += stepY;
+    if(frameCount % 3 == 0)
+    {
+      particleHandler.addBulletTrace(
+        bulletX + bulletSize / 2, bulletY + bulletSize / 2);
+    }
   }
   
   private void damageTargets()
@@ -139,6 +144,9 @@ public class Bullet
   
   public float getBulletX() { return bulletX; }
   public float getBulletY() { return bulletY; }
+  public float getBulletStepX() { return stepX; }
+  public float getBulletStepY() { return stepY; }
+  public float getBulletSize() { return bulletSize; }
   public TargetType getTargetType() { return targetType; }
   public float getBulletAngle() { return atan2(stepY, stepX);}
   public HitResult getHasHit() { return hasHit; }

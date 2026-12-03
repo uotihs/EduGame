@@ -1,7 +1,6 @@
 import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Random;
 
 private final int[] U = {-1, 0}, D = {1, 0}, L = {0, -1}, R = {0, 1};
 
@@ -15,6 +14,8 @@ public enum TargetType {PLAYER, MOBS}
 public enum TransDir {TUP, TDOWN, TLEFT, TRIGHT}
 public enum HitResult {NOT_HIT, HIT_OBS, HIT_TARGET}
 public enum CutSceneType {FINAL_DOOR_DISPLAY, BOSS_INTRO, GAME_INTRO, GAME_OVER, WIN}
+public enum ParticleType {BULLET_TRACE, BULLET_SPARK, HEALING, BLEED,
+  MOB_SUMMON, MOB_DIE}
 
 public static <T> T[] appendTo(T[] oldArr, T item)
 {
@@ -31,6 +32,7 @@ public void initializeGame()
   player = new Player();
   weapon = new Weapon();
   cutScene = new CutScene();
+  particleHandler = new Particles();
   startPanel = new StartPanel(width,height);
   bsPUI = new basicScenePauseUI(width,height);
   bsUI = new basicSceneUI(width,height,bsPUI);
@@ -56,6 +58,7 @@ public void startNewGame()
   player = new Player();
   weapon = new Weapon();
   cutScene = new CutScene();
+  particleHandler.clearParticles();
   cutScene.setCutSceneType(CutSceneType.GAME_INTRO);
   cutScene.setCutSceneTimer(60);
 }
@@ -227,6 +230,8 @@ public void updateMobsArray()
     if(roomValue % 10 == 3)
     {
       legMob = new Mob(thisMobsData[0]);
+      particleHandler.addMobSummon(legMob.getMobX() + legMob.getMobSize() / 2,
+        legMob.getMobY() + legMob.getMobSize() / 2);
       boss = new Boss();
       cutScene.setCutSceneType(CutSceneType.BOSS_INTRO);
       return;
@@ -235,7 +240,10 @@ public void updateMobsArray()
     {
       if(thisMobData.getMobHealth() > 0)
       {
-        mobArr.add(new Mob(thisMobData));
+        Mob newMob = new Mob(thisMobData);
+        mobArr.add(newMob);
+        particleHandler.addMobSummon(newMob.getMobX() + newMob.getMobSize() / 2,
+          newMob.getMobY() + newMob.getMobSize() / 2);
       }
     }
   }
@@ -252,6 +260,8 @@ public void clearDeadMobs()
         int curMobRow = max((int)((mob.getMobY() + gridSize / 2) / gridSize) - 1, 0),
           curMobColumn = max((int)((mob.getMobX() + gridSize / 2) / gridSize) - 1, 0);
         mobGridArr[curMobRow * columns + curMobColumn].remove(mob);
+        particleHandler.addMobDie(mob.getMobX() + mob.getMobSize(),
+          mob.getMobY() + mob.getMobSize());
         return true;
       }
       return false;
@@ -350,6 +360,10 @@ public void clearHitBullets()
         {
           splitParentArr.add(bullet);
         }
+        particleHandler.addBulletSpark(
+          bullet.getBulletX() + bullet.getBulletSize() / 2,
+          bullet.getBulletY() + bullet.getBulletSize() / 2,
+          bullet.getBulletStepX(), bullet.getBulletStepY());
         return true;
       }
       return false;
