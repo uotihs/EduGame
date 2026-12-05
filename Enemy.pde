@@ -529,7 +529,7 @@ public class Boss
       if(mobArr.size() == 0) { summonMobs(); }
       else { narrowRangeAttack(); }
     }
-    else if(randNum < 7) { wideRangeAttack(); }
+    else if(randNum < 8) { wideRangeAttack(); }
     else { bounceBulletAttack(); }
   }
   
@@ -686,7 +686,7 @@ public class Boss
         gridSize * (7.0 / 16) + gridSize / 8);
     }
     
-    image(wordCards[bossType], gridSize * 2, 0, gridSize * 3, gridSize);
+    image(text[bossType], gridSize * 2, 0, gridSize * 3, gridSize);
     noTint();
   }
   

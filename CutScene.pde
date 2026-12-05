@@ -21,21 +21,21 @@ public class CutScene
   boolean canContinue = false;
   
   CutSceneCard gameOverCard = new CutSceneCard("：Game Over", "挑戰失敗..."+
-    "\n一覺醒來什麼都記不得了\n期末考哭哭", 60),
+    "\n一覺醒來什麼都記不得了\n期末考哭哭", 80),
     winCard = new CutSceneCard("：You Won", "挑戰成功！"+
-    "\n完全學會了夢境中的知識\n期末考拿了100分！", 60);
+    "\n完全學會了夢境中的知識\n期末考拿了100分！", 80);
   CutSceneCard cards[] = {
-    new CutSceneCard("可憐的學生","明天就要期末考了...\n怎麼不小心睡著了...", 60),
-    new CutSceneCard("可憐的學生","恩？這裡是哪裡？", 30),
-    new CutSceneCard("謎之音", "歡迎來到夢境世界\n挑戰者阿...", 60),
-    new CutSceneCard("謎之音", "你必須透過\n回答寶箱中的問題強化自身\n利用知識的力量戰鬥", 80),
+    new CutSceneCard("可憐的學生","明天就要期末考了...\n怎麼不小心睡著了...", 80),
+    new CutSceneCard("可憐的學生","恩？這裡是哪裡？", 80),
+    new CutSceneCard("謎之音", "歡迎來到夢境世界\n挑戰者阿...", 80),
+    new CutSceneCard("謎之音", "你必須透過\n回答寶箱中的問題強化自身\n利用知識的力量戰鬥", 100),
     new CutSceneCard("謎之音", "打敗數學、物理、化學\n三大區域的Boss\n"+
-      "才能進到黃金的最終大門\n離開夢境世界", 80),
-    new CutSceneCard("謎之音", "哈哈哈哈哈...\n詭異的反派笑聲（？", 30),
+      "才能進到黃金的最終大門\n離開夢境世界", 100),
+    new CutSceneCard("謎之音", "哈哈哈哈哈...\n詭異的反派笑聲（？", 80),
     new CutSceneCard("謎之音","咳）喔對了 以防你不知道\nWASD或方向鍵移動\n滑鼠控制射擊"+
-      "\nR鍵可以換彈\nE鍵暫停喔", 80),
-    new CutSceneCard("可憐的學生","這個怪人是誰啊？\n滑鼠是什麼啊？\n可以養嗎？", 60),
-    new CutSceneCard("可憐的學生", "算了 想辦法打敗Boss\n逃離這個鬼地方吧！", 60)};
+      "\nR鍵可以換彈\nE鍵暫停喔", 160),
+    new CutSceneCard("可憐的學生","這個怪人是誰啊？\n滑鼠是什麼啊？\n可以養嗎？", 80),
+    new CutSceneCard("可憐的學生", "算了 想辦法打敗Boss\n逃離這個鬼地方吧！", 80)};
   
   public CutScene() {}
   
@@ -45,8 +45,8 @@ public class CutScene
     if(cutSceneTimer == 0)
     {
       isPaused = true;
-      if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { cutSceneTimer = 60; }
-      else if(cutSceneType == CutSceneType.BOSS_INTRO) { cutSceneTimer = 30; }
+      if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { cutSceneTimer = 100; }
+      else if(cutSceneType == CutSceneType.BOSS_INTRO) { cutSceneTimer = 50; }
     }
     if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { finalDoorDisplay(); }
     else if(cutSceneType == CutSceneType.BOSS_INTRO) { bossIntro(); }
@@ -58,13 +58,13 @@ public class CutScene
   private void finalDoorDisplay()
   {
     float shakeIntensity = 0;
-    if(cutSceneTimer >= 30 && cutSceneTimer <= 45)
+    if(cutSceneTimer >= 50 && cutSceneTimer <= 75)
     {
-      shakeIntensity = map(cutSceneTimer, 45, 30, 0.2, 1.0);
+      shakeIntensity = map(cutSceneTimer, 75, 50, 0.2, 1.0);
     }
-    else if(cutSceneTimer >= 15 && cutSceneTimer < 30)
+    else if(cutSceneTimer >= 25 && cutSceneTimer < 50)
     {
-      shakeIntensity = pow(map(cutSceneTimer, 30, 15, 1.0, 0.0), 1.5);
+      shakeIntensity = pow(map(cutSceneTimer, 50, 25, 1.0, 0.0), 1.5);
     }
     
     float shakeMag = gridSize * 0.18 * shakeIntensity;
@@ -72,9 +72,9 @@ public class CutScene
     float shakeY = random(-shakeMag, shakeMag);
 
     float doorScale = 1.0;
-    if (cutSceneTimer < 30 && cutSceneTimer > 20)
+    if (cutSceneTimer < 50 && cutSceneTimer > 30)
     {
-      float popProgress = map(cutSceneTimer, 30, 20, 1, 0);
+      float popProgress = map(cutSceneTimer, 50, 30, 1, 0);
       doorScale = 1.0 + 0.15 * pow(popProgress, 2);
     }
 
@@ -82,32 +82,32 @@ public class CutScene
     translate(shakeX, shakeY);
     
     image(backgroundImage.get(474, 128, 474, 128),
-      -10, -10, width + 20, gridSize * 3 + 20);
+      -12, -10, width + 20, gridSize * 3 + 20);
     image(backgroundImage.get(474, 0, 474, 384),
       -10, gridSize * 1.5 - 10, width + 20, height + gridSize / 3);
       
     pushMatrix();
     translate(width / 2, gridSize * 3);
     scale(doorScale);
-    image(tiles[bossKilled + 11 + ((cutSceneTimer < 30)? 1 : 0)],
+    image(tiles[bossKilled + 11 + ((cutSceneTimer < 50)? 1 : 0)],
       -gridSize * 1.5, -gridSize * 1.5, gridSize * 3, gridSize * 3);
     popMatrix();
     
     popMatrix();
     
-    if(cutSceneTimer >= 15 && cutSceneTimer <= 45)
+    if(cutSceneTimer >= 25 && cutSceneTimer <= 75)
     {
       pushMatrix();
       translate(width / 2, gridSize * 3);
-      rotate(PI * cutSceneTimer / 30);
-      fill(255, 242, 90, (15 - abs(30 - cutSceneTimer)) * 2 + 200);
-      starShape(0, 0, (15 - abs(30 - cutSceneTimer)) * 20);
+      rotate(PI * cutSceneTimer / 50);
+      fill(255, 242, 90, (25 - abs(50 - cutSceneTimer)) * 2 + 200);
+      starShape(0, 0, (25 - abs(50 - cutSceneTimer)) * 20);
       popMatrix();
     }
     
-    if (cutSceneTimer <= 30 && cutSceneTimer > 24)
+    if (cutSceneTimer <= 50 && cutSceneTimer > 42)
     {
-      float flashAlpha = 180 * pow(map(cutSceneTimer, 30, 24, 1, 0), 2);
+      float flashAlpha = 180 * pow(map(cutSceneTimer, 50, 42, 1, 0), 2);
       fill(255, 250, 210, flashAlpha);
       rect(0, 0, width, height);
     }
@@ -116,18 +116,18 @@ public class CutScene
   
   private void bossIntro()
   {
-    float barIn = min(1, max(0, map(cutSceneTimer, 30, 15, 0, 1)));
+    float barIn = min(1, max(0, map(cutSceneTimer, 50, 25, 0, 1)));
     float barInEased = 1 - pow(1 - barIn, 3);
     
-    float barOut = min(1, max(0, map(cutSceneTimer, 6, 0, 0, 1)));
+    float barOut = min(1, max(0, map(cutSceneTimer, 10, 0, 0, 1)));
     float barOutEased = pow(barOut, 2);
     
     float barFactor = barInEased - barOutEased;
     float topOffset = lerp(-gridSize * 4, 0, barFactor);
     float bottomOffset = lerp(gridSize * 3.5, 0, barFactor);
     
-    float reveal = min(1, max(0, map(cutSceneTimer, 30, 20, 0, 1)));
-    float fadeOut = min(1, max(0, map(cutSceneTimer, 6, 0, 1, 0)));
+    float reveal = min(1, max(0, map(cutSceneTimer, 50, 30, 0, 1)));
+    float fadeOut = min(1, max(0, map(cutSceneTimer, 10, 0, 1, 0)));
     
     float brightness = lerp(0, 255, reveal);
     float alpha = lerp(0, 255, fadeOut);
@@ -143,7 +143,7 @@ public class CutScene
     popMatrix();
     
     tint(brightness, alpha);
-    float shakeProgress = min(1, max(0, map(cutSceneTimer, 20, 10, 1, 0)));
+    float shakeProgress = min(1, max(0, map(cutSceneTimer, 30, 15, 1, 0)));
     float shakeMagnitude = gridSize * 0.25 * shakeProgress;
     float shakeX = random(-shakeMagnitude, shakeMagnitude);
     float shakeY = random(-shakeMagnitude, shakeMagnitude);
@@ -162,13 +162,13 @@ public class CutScene
       width, height - gridSize * 3.5);
     popMatrix();
       
-    image(wordCards[roomDisData[currentRow][currentColumn] / 10 - 1],
+    image(text[roomDisData[currentRow][currentColumn] / 10 - 1],
       gridSize * 5, gridSize * 5.5, gridSize * 6, gridSize * 2);
     noTint();
     
-    if (cutSceneTimer <= 20 && cutSceneTimer > 12)
+    if (cutSceneTimer <= 30 && cutSceneTimer > 22)
     {
-      float flashProgress = map(cutSceneTimer, 20, 12, 1, 0);
+      float flashProgress = map(cutSceneTimer, 30, 22, 1, 0);
       float flashAlpha = 220 * flashProgress;
       fill(255, 250, 210, flashAlpha);
       rect(0, 0, width, height);
@@ -177,10 +177,10 @@ public class CutScene
   
   private void renderMovieFrame()
   {
-    float barIn = min(1, max(0, map(cutSceneTimer, 60, 45, 0, 1)));
+    float barIn = min(1, max(0, map(cutSceneTimer, 100, 75, 0, 1)));
     float barInEased = 1 - pow(1 - barIn, 3);
     
-    float barOut = min(1, max(0, map(cutSceneTimer, 15, 0, 0, 1)));
+    float barOut = min(1, max(0, map(cutSceneTimer, 25, 0, 0, 1)));
     float barOutEased = pow(barOut, 2);
     
     float factor = barInEased - barOutEased;
@@ -192,8 +192,8 @@ public class CutScene
     rect(0, 0, width, height);
     
     fill(#000000);
-    rect(0, topOffset, width, gridSize * 1.5);
-    rect(0, height - gridSize * 1.5 + bottomOffset, width, gridSize * 1.5);
+    rect(-30, topOffset, width + 60, gridSize * 1.5);
+    rect(-30, height - gridSize * 1.5 + bottomOffset, width + 60, gridSize * 1.5);
   }
   
   private void gameIntro()
