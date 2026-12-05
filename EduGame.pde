@@ -18,9 +18,13 @@ Weapon weapon;
 Mob legMob = null;
 Boss boss = null;
 CutScene cutScene;
+QuizUI quiz;
 Particles particleHandler;
 boolean isFirst = true, up = false, down = false, left = false,
   right = false, isShooting = false, isPaused = false;
+//dev testing mode
+boolean godMode = false;
+boolean[] chestLooted = {false, false, false};
 
 ArrayList<Mob> mobArr;
 ArrayList<Mob>[] mobGridArr;
@@ -29,7 +33,7 @@ ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
 
 PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage;
 PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
-  mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[8];
+  mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[7];
 PFont mandarinFont;
 
 StartPanel startPanel;
@@ -89,13 +93,17 @@ void draw()
   renderMobs();
   player.renderPlayer();
   weapon.renderWeapon();
+  showHint();
   renderBossHealthBar();
   if(!isPaused && transitionTimer <= 0) { particleHandler.move(); }
   
   popMatrix();
   
-  if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
-  bsUI.printUI();
+  if(quiz.current == null)
+  {
+    if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
+    bsUI.printUI();
+  }
   if(transitionTimer > 0)
   {
     updateTransition();
@@ -106,6 +114,8 @@ void draw()
     cutScene.renderCutScene();
     cutScene.updateCutSceneTimer();
   }
+  quiz.display(#2A8100);
+  renderBlackBars();
 }
 
 void keyPressed() { updateDirection(true); }

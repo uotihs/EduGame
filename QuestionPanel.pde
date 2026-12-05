@@ -63,7 +63,7 @@ interface AnswerHandler {
 }
 
 public class QuizUI {
-  Question[] current;
+  Question[] current =  null;
   AnswerHandler handler;
 
   public int aniTime = 0;
@@ -74,6 +74,7 @@ public class QuizUI {
 
   public void askForPhysic(AnswerHandler onAnswer)
   {
+    reset();
     current = new Question[] 
     {
       new Question("已知天平右盤在距離支點2m處有6kg重物,右盤全長6m,求右端動物重?", "2", "3", "4", width, height),
@@ -86,6 +87,7 @@ public class QuizUI {
 
   public void askForMath(AnswerHandler onAnswer)
   {
+    reset();
     current = new Question[] 
     {
       new Question("走廊24公尺,牆上每4公尺要插火把,頭尾也都要,回答所需火把總數 = ?", "5", "6", "7", width, height),
@@ -98,6 +100,7 @@ public class QuizUI {
 
   public void askForChemistry(AnswerHandler onAnswer)
   {
+    reset();
     current = new Question[] 
     {
       new Question("若用中性泉水可以回血，求 pH 值 = ?", "7", "0", "14", width, height),
@@ -121,7 +124,6 @@ public class QuizUI {
       new Question(title2, a2, b2, c2, width, height),
       new Question(title3, a3, b3, c3, width, height),
     };
-
 
     handler = onAnswer;
   }
@@ -160,25 +162,21 @@ public class QuizUI {
       
 
     }
-
-    popMatrix();
     popStyle();
-
+    popMatrix();
   }
 
   public void display(color BackGroundColor) {
     
     if (current == null) return;
 
+    pushStyle();
     if (chozenDiff == -1) 
     {
       displayDiffChoose();
       return;
     
     }
-
-
-
 
     current[chozenDiff].Draw(BackGroundColor);
     int choice = current[chozenDiff].DetectAns();
@@ -192,16 +190,16 @@ public class QuizUI {
     // to make it operate the choice "right after i answer it"
     // and the GC will delete the finished cuz its a local variable
     // in case anyone doesnt know
+    popStyle();
+  }
+  
+  private void reset()
+  {
+    aniTime = 0;
+    chozenDiff = -1;
+    for (int i = 0; i < diffBut.length; i++) { diffBut[i].centery = 0; }
   }
 }
-
-
-
-
-
-
-
-
 
 public class Question
 {
@@ -248,7 +246,7 @@ public class Question
 
   public void Draw(color BackGroundColor)
   {
-
+    pushStyle();
     if(!AnimationDone)
     {
       int spreadSpeed = 20;
@@ -384,8 +382,7 @@ public class Question
       
       popStyle();
     }
-
-
+    popStyle();
   }
   
   public int DetectAns()
