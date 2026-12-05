@@ -9,19 +9,31 @@ void setup()
 
     quiz = new QuizUI();
 
-    quiz.ask(
-
-      "you like NewTon?", "Yes", "Yesyes", "very Yes",
-      "you like einstein?" , "yes","no","owo",
-      "you like epstein?" ,"y","yy","yyy" ,
-
+    quiz.askforPhysic(
       choice -> {
-        if (choice == 1) print("1");
-        if (choice == 2) print("2");
-        if (choice == 3) print("3");
+        if (choice == 1) NO();
+        if (choice == 2) ANS()!!!!!!!!!!
+        if (choice == 3) NO();
       }
-
     );
+
+    quiz.askforChemistry(
+      choice -> {
+        if (choice == 1) ANS()!!!!!!!!!!
+        if (choice == 2) NO();
+        if (choice == 3) NO();
+      }
+    );
+
+    quiz.askforMath(
+      choice -> {
+        if (choice == 1) NO();
+        if (choice == 2) NO();
+        if (choice == 3) ANS()!!!!!!!!!!
+      }
+    );
+
+  
 
 }
 
@@ -50,7 +62,7 @@ interface AnswerHandler {
   void onAnswer(int choice);
 }
 
-class QuizUI {
+public class QuizUI {
   Question[] current;
   AnswerHandler handler;
 
@@ -60,7 +72,43 @@ class QuizUI {
   public int wid = width;
   public int hei = height;
 
-  void ask(
+  public void askForPhysic(AnswerHandler onAnswer)
+  {
+    current = new Question[] 
+    {
+      new Question("已知天平右盤在距離支點2m處有6kg重物,右盤全長6m,求右端動物重?", "2", "3", "4", width, height),
+      new Question("已知核心電站提供 V = 12,魔法電阻 = 4Ω,求迴路中電流安培數 = ?", "1", "3", "5", width, height),
+      new Question("設 g = 10 m/s²,一顆巨石3kg從5m落下,求落地速度?", "6", "10", "12", width, height),
+    };
+
+    handler = onAnswer;
+  }
+
+  public void askForMath(AnswerHandler onAnswer)
+  {
+    current = new Question[] 
+    {
+      new Question("走廊24公尺,牆上每4公尺要插火把,頭尾也都要,回答所需火把總數 = ?", "5", "6", "7", width, height),
+      new Question("地板上有直角三角形凹槽,使用底邊 = 8、高 = 15 的石版填滿，求石版的斜邊長度 = ?", "23", "12", "17", width, height),
+      new Question("log₂ 32 + log₃ 27 =?", "6", "10", "8", width, height),
+    };
+
+    handler = onAnswer;
+  }
+
+  public void askForChemistry(AnswerHandler onAnswer)
+  {
+    current = new Question[] 
+    {
+      new Question("若用中性泉水可以回血，求 pH 值 = ?", "7", "0", "14", width, height),
+      new Question("天平上有 36g 的水，求共多少 mole?", "2", "3", "1", width, height),
+      new Question("某一元弱酸 2M,Ka = 8 x 10⁻⁶,求 pH 值 = ? (log 2 = 0.3)", "2.4", "3", "log2", width, height),
+    };
+
+    handler = onAnswer;
+  }
+
+  public void ask(
   String title, String a, String b, String c, 
   String title2, String a2, String b2, String c2, 
   String title3, String a3, String b3, String c3, 
@@ -118,7 +166,7 @@ class QuizUI {
 
   }
 
-  void display(color BackGroundColor) {
+  public void display(color BackGroundColor) {
     
     if (current == null) return;
 
