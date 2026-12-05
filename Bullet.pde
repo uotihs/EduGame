@@ -32,13 +32,14 @@ public class Bullet
     }
     obsDetection();
     damageTargets();
-    bulletX += stepX;
-    bulletY += stepY;
     if(frameCount % 3 == 0)
     {
       particleHandler.addBulletTrace(
-        bulletX + bulletSize / 2, bulletY + bulletSize / 2);
+        bulletX + bulletSize / 2.0f,
+        bulletY + bulletSize / 2.0f);
     }
+    bulletX += stepX;
+    bulletY += stepY;
   }
   
   private void damageTargets()
@@ -130,15 +131,19 @@ public class Bullet
     fill(255, 230, 0); 
     noStroke();
     pushMatrix();
-    translate(bulletX, bulletY);
+    translate(bulletX + bulletSize / 2, bulletY + bulletSize / 2);
     rotate(stepAngle);
     PImage thisImage;
     if(shiningStage < 4) { thisImage = bulletImages[bulletType * 2]; }
     else { thisImage = bulletImages[bulletType * 2 + 1]; }
+    pushStyle();
+    
+    imageMode(CENTER);
     image(thisImage, 0, 0, bulletSize, bulletSize);
     blendMode(ADD);
     image(thisImage, 0, 0, bulletSize, bulletSize);
-    blendMode(BLEND);
+    
+    popStyle();
     popMatrix();
   }
   

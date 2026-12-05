@@ -1,3 +1,5 @@
+static { System.setProperty("sun.java2d.uiScale", "1.0"); }
+
 SaveManager saver;
 MapData mapData;
 int[][] roomDisData;
@@ -8,6 +10,7 @@ boolean[] obsArr;
 final int rows = 7, columns = 9;
 
 float gridSize, transitionTimer = 0;
+float baseWidth = 935, baseHeight = 765, winScale = 1.0, offsetX = 0, offsetY = 0;
 TransDir transDir;
 int currentRow = 2, currentColumn = 2, bossKilled = 0;
 Player player;
@@ -16,7 +19,7 @@ Mob legMob = null;
 Boss boss = null;
 CutScene cutScene;
 Particles particleHandler;
-boolean up = false, down = false, left = false,
+boolean isFirst = true, up = false, down = false, left = false,
   right = false, isShooting = false, isPaused = false;
 
 ArrayList<Mob> mobArr;
@@ -26,21 +29,33 @@ ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
 
 PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage;
 PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
-  mobImages = new PImage[18], weaponImages = new PImage[4], wordCards = new PImage[3];
+  mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[8];
 PFont mandarinFont;
 
 StartPanel startPanel;
 basicScenePauseUI bsPUI;
 basicSceneUI bsUI; 
 
+public void settings()
+{
+  fullScreen(P2D);
+  noSmooth();
+}
+
 void setup()
 {
-  size(935, 765);
+  frameRate(30);
+  ((PGraphicsOpenGL)g).textureSampling(2);
   initializeGame();
 }
 
 void draw()
 {
+  fullScreenTweak();
+  background(0);
+  translate(offsetX, offsetY);
+  scale(winScale);
+
   if(startPanel.nowPage != 1)
   {
     startPanel.draw();

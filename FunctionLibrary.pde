@@ -19,13 +19,41 @@ public enum ParticleType {BULLET_TRACE, BULLET_SPARK, HEALING, BLEED,
 
 public static <T> T[] appendTo(T[] oldArr, T item)
 {
+  //never call this helper func dynamically.
   T[] newArr = Arrays.copyOf(oldArr, oldArr.length + 1);
   newArr[newArr.length-1] = item;
   return newArr;
 }
 
+public void fullScreenTweak()
+{
+  if(isFirst)
+  {
+    winScale = min((float)width / baseWidth, (float)height / baseHeight);
+    offsetX = (width - baseWidth * winScale) / 2.0;
+    offsetY = (height - baseHeight * winScale) / 2.0;
+    width = (int)baseWidth;
+    height = (int)baseHeight;
+    isFirst = false;
+  }
+}
+
+@Override
+// do not touch this function.
+protected void handleMouseEvent(processing.event.MouseEvent event)
+{
+  int scaledX = int((event.getX() - offsetX) / winScale),
+    scaledY = int((event.getY() - offsetY) / winScale);
+  processing.event.MouseEvent scaledEvent = new processing.event.MouseEvent(
+    event.getNative(), event.getMillis(), event.getAction(), event.getModifiers(),
+    scaledX, scaledY, event.getButton(), event.getCount());
+  super.handleMouseEvent(scaledEvent);
+}
+
 public void initializeGame()
 {
+  int realW = width, realH = height;
+  width = (int)baseWidth; height = (int)baseHeight;
   saver = new SaveManager();
   initializeImages();
   gridSize = width / 11;
@@ -36,6 +64,7 @@ public void initializeGame()
   startPanel = new StartPanel(width,height);
   bsPUI = new basicScenePauseUI(width,height);
   bsUI = new basicSceneUI(width,height,bsPUI);
+  width = realW; height = realH;
 }
 
 public void startNewGame()
@@ -60,7 +89,7 @@ public void startNewGame()
   cutScene = new CutScene();
   particleHandler.clearParticles();
   cutScene.setCutSceneType(CutSceneType.GAME_INTRO);
-  cutScene.setCutSceneTimer(60);
+  cutScene.setCutSceneTimer(80);
 }
 
 public void updateDirection(boolean inputValue)
@@ -126,7 +155,7 @@ public void renderRoomTransition()
   if(transitionTimer > 30)
   {
     donutShape(centerX, centerY, startAngle, startAngle + TWO_PI * eased,
-      gridSize * 1.5, width);
+      gridSize * 1.5, width * winScale);
     circle(centerX, centerY, gridSize * 3 * eased + 2);
   }
   else
@@ -135,6 +164,16 @@ public void renderRoomTransition()
       gridSize * 1.5, width);
     circle(centerX, centerY, gridSize * 3 * (1 - eased) + 2);
   }
+  
+  //add black bar to cover over screen part.
+  noStroke();
+  fill(0);
+  float barWidth = offsetX / winScale;
+  float barHeight = offsetY / winScale;
+  rect(-barWidth, -barHeight, barWidth, height + barHeight * 2); //left
+  rect(width, -barHeight, barWidth, height + barHeight * 2); //right
+  rect(0, -barHeight, width, barHeight); //top
+  rect(0, height, width, barHeight); //bottom
 }
 
 public void donutShape(float centerX, float centerY,
@@ -416,6 +455,7 @@ public void initializeImages()
   PImage bullets = loadImage("images/bullets.png");
   PImage mobs = loadImage("images/mobs.png");
   PImage words = loadImage("images/wordCards.png");
+  PImage hints = loadImage("images/hintText.png");
   PImage pause = loadImage("images/pauseButton.png");
   for(int i=0; i < tiles.length; i++)
   {
@@ -433,10 +473,17 @@ public void initializeImages()
   {
     weaponImages[i] = loadImage("images/weaponLevel" + i + ".png");
   }
-  for(int i = 0; i < wordCards.length; i++)
+  
+  for(int i = 0; i < 3; i++)
   {
-    wordCards[i] = words.get(0, tileSize * i, tileSize * 3, tileSize); 
+    text[i] = words.get(0, tileSize * i, tileSize * 3, tileSize); 
   }
+  text[3] = hints.get(0, 0, 118, 18);
+  text[4] = hints.get(0, 18, 144, 14);
+  text[5] = hints.get(0, 32, 34, 14);
+  text[6] = hints.get(34, 32, 30, 14);
+  text[7] = hints.get(64, 32, 34, 14);
+  
   for(int i = 0; i < pauseButtonImages.length; i++)
   {
     pauseButtonImages[i] = pause.get(tileSize * i, 0, tileSize, tileSize); 
@@ -657,4 +704,5 @@ public void updateAllArrays()
   updateMobsArray();
   updateMobsGridArray();
   updateBulletsArray();
+  particleHandler.clearParticles();
 }
