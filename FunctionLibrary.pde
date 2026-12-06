@@ -57,9 +57,6 @@ public void initializeGame()
   saver = new SaveManager();
   initializeImages();
   gridSize = width / 11;
-  player = new Player();
-  weapon = new Weapon();
-  cutScene = new CutScene();
   particleHandler = new Particles();
   startPanel = new StartPanel(width,height);
   bsPUI = new basicScenePauseUI(width,height);
@@ -77,6 +74,7 @@ public void startNewGame()
   
   currentRow = 2;
   currentColumn = 2;
+  if(devMode) { currentRow = devR; currentColumn = devC; }
   bossKilled = 0;
   transitionTimer = 0;
   legMob = null;
@@ -88,6 +86,8 @@ public void startNewGame()
   weapon = new Weapon();
   cutScene = new CutScene();
   particleHandler.clearParticles();
+  quiz = new QuizUI();
+  if(devMode) { return; }
   cutScene.setCutSceneType(CutSceneType.GAME_INTRO);
   cutScene.setCutSceneTimer(80);
 }
@@ -101,11 +101,90 @@ public void updateDirection(boolean inputValue)
   if((keyCode == 68) || (keyCode == 39)) { right = inputValue; }
   if(keyCode == 82 && !isPaused) { player.reload(); }
   if(keyCode == 32 && inputValue) { cutScene.skipOrContinue(); }
-  if(keyCode == 69 && inputValue && transitionTimer <= 0 && !player.isDead())
+  int thisRoomValue = roomDisData[currentRow][currentColumn];
+  boolean hasEmptyChest = thisRoomValue % 10 == 2 &&
+    !chestLooted[thisRoomValue / 10 - 1];
+  if(keyCode == 67 && hasEmptyChest)
   {
-    if(isPaused) { isPaused = false; }
-    else { isPaused = true; } 
+    float dChest = dist(player.getPlayerX() + player.getPlayerSize() / 2,
+       player.getPlayerY() + player.getPlayerSize() / 2,
+       width / 2, height / 2);
+     if(dChest > gridSize * 2.5) { return; }
+    openChest();
   }
+  if(keyCode == 69 && inputValue && transitionTimer <= 0 &&
+    !player.isDead() && quiz.current == null)
+  {
+    isPaused = !isPaused;
+  }
+}
+
+public void openChest()
+{
+  int thisRoomValue = roomDisData[currentRow][currentColumn];
+  chestLooted[thisRoomValue / 10 - 1] = true;
+  isPaused = true;
+  if(thisRoomValue / 10 == 1)
+  {
+    quiz.askForPhysic(
+      (int choice) -> {
+        if(choice == 2) println("O");
+        else println("X");
+        isPaused = false;
+      }
+    );
+  }
+  else if(thisRoomValue / 10 == 2)
+  {
+    quiz.askForMath(
+      (int choice) -> {
+        if(choice == 3) println("O");
+        else println("X");
+        isPaused = false;
+      }
+    );
+  }
+  else if(thisRoomValue / 10 == 3)
+  {
+    quiz.askForChemistry(
+      (int choice) -> {
+        if(choice == 1) println("O");
+        else println("X");
+        isPaused = false;
+      }
+    );
+  }
+}
+
+public void showHint()
+{
+  int thisRoomValue = roomDisData[currentRow][currentColumn];
+  boolean hasEmptyChest = thisRoomValue % 10 == 2 &&
+    !chestLooted[thisRoomValue / 10 - 1];
+  if(currentRow == 2 && currentColumn == 2)
+   {
+     float dTop = dist(player.getPlayerX() + player.getPlayerSize() / 2,
+       player.getPlayerY() + player.getPlayerSize() / 2,
+       width / 2, gridSize * 1.5);
+     if(!(bossKilled < 3 && dTop < gridSize * 1.5)) { return; }
+     float alpha = map(dTop, gridSize * 1.5, gridSize * 0.2, 0, 255);
+     tint(#FFFFFF, alpha);
+     image(text[4 + bossKilled], width / 2.16, gridSize / 2,
+       (bossKilled == 1)? 60 : 68, 28);
+     noTint();
+   }
+   else if(hasEmptyChest)
+   {
+     float dChest = dist(player.getPlayerX() + player.getPlayerSize() / 2,
+       player.getPlayerY() + player.getPlayerSize() / 2,
+       width / 2, height / 2);
+     if(dChest > gridSize * 2.5) { return; }
+     float alpha = map(dChest, gridSize * 2.5, gridSize, 0, 255);
+     tint(#FFFFFF, alpha);
+     //33 * 9
+     image(text[3], gridSize * 4.7, gridSize * 3.7, 132, 36);
+     noTint();
+   }
 }
 
 public void focus()
@@ -164,8 +243,10 @@ public void renderRoomTransition()
       gridSize * 1.5, width);
     circle(centerX, centerY, gridSize * 3 * (1 - eased) + 2);
   }
-  
-  //add black bar to cover over screen part.
+}
+
+public void renderBlackBars()
+{
   noStroke();
   fill(0);
   float barWidth = offsetX / winScale;
@@ -173,7 +254,7 @@ public void renderRoomTransition()
   rect(-barWidth, -barHeight, barWidth, height + barHeight * 2); //left
   rect(width, -barHeight, barWidth, height + barHeight * 2); //right
   rect(0, -barHeight, width, barHeight); //top
-  rect(0, height, width, barHeight); //bottom
+  rect(0, height, width, barHeight); //bottom 
 }
 
 public void donutShape(float centerX, float centerY,
@@ -478,11 +559,11 @@ public void initializeImages()
   {
     text[i] = words.get(0, tileSize * i, tileSize * 3, tileSize); 
   }
-  text[3] = hints.get(0, 0, 118, 18);
-  text[4] = hints.get(0, 18, 144, 14);
-  text[5] = hints.get(0, 32, 34, 14);
-  text[6] = hints.get(34, 32, 30, 14);
-  text[7] = hints.get(64, 32, 34, 14);
+  //66 * 18 -> 264 * 72
+  text[3] = hints.get(0, 0, 264, 72);
+  text[4] = hints.get(0, 72, 136, 56);
+  text[5] = hints.get(136, 72, 120, 56);
+  text[6] = hints.get(256, 72, 136, 56);
   
   for(int i = 0; i < pauseButtonImages.length; i++)
   {

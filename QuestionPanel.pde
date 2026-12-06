@@ -63,7 +63,7 @@ interface AnswerHandler {
 }
 
 public class QuizUI {
-  Question[] current;
+  Question[] current =  null;
   AnswerHandler handler;
 
   public int aniTime = 0;
@@ -74,11 +74,12 @@ public class QuizUI {
 
   public void askForPhysic(AnswerHandler onAnswer)
   {
-    current = new Question[] 
+    reset();
+    current = new Question[]
     {
-      new Question("已知天平右盤在距離支點2m處有6kg重物,右盤全長6m,求右端動物重?", "2", "3", "4", width, height),
-      new Question("已知核心電站提供 V = 12,魔法電阻 = 4Ω,求迴路中電流安培數 = ?", "1", "3", "5", width, height),
-      new Question("設 g = 10 m/s²,一顆巨石3kg從5m落下,求落地速度?", "6", "10", "12", width, height),
+      new Question("已知天平右盤\n在距離支點2m處有6kg重物\n長桿全長6m，求左端物重？", "2", "3", "4", width, height),
+      new Question("已知發電站提供電壓 V = 12伏特\n迴路上電阻 R = 4歐姆\n求迴路中電流安培數？", "1", "3", "5", width, height),
+      new Question("設 g = 10 m/s²\n一顆巨石3kg從5m落下\n求落地速度？", "6", "10", "12", width, height),
     };
 
     handler = onAnswer;
@@ -86,11 +87,12 @@ public class QuizUI {
 
   public void askForMath(AnswerHandler onAnswer)
   {
+    reset();
     current = new Question[] 
     {
-      new Question("走廊24公尺,牆上每4公尺要插火把,頭尾也都要,回答所需火把總數 = ?", "5", "6", "7", width, height),
-      new Question("地板上有直角三角形凹槽,使用底邊 = 8、高 = 15 的石版填滿，求石版的斜邊長度 = ?", "23", "12", "17", width, height),
-      new Question("log₂ 32 + log₃ 27 =?", "6", "10", "8", width, height),
+      new Question("走廊24公尺\n牆上每4公尺要插火把\n頭尾也都要插\n求所需火把總數？", "5", "6", "7", width, height),
+      new Question("地板上有直角三角形凹槽\n已知互相垂直的兩邊為8、15單位\n求凹槽斜邊長度？", "23", "12", "17", width, height),
+      new Question("log₂ 32 + log₃ 27 = ?", "6", "10", "8", width, height),
     };
 
     handler = onAnswer;
@@ -98,11 +100,12 @@ public class QuizUI {
 
   public void askForChemistry(AnswerHandler onAnswer)
   {
+    reset();
     current = new Question[] 
     {
-      new Question("若用中性泉水可以回血，求 pH 值 = ?", "7", "0", "14", width, height),
-      new Question("天平上有 36g 的水，求共多少 mole?", "2", "3", "1", width, height),
-      new Question("某一元弱酸 2M,Ka = 8 x 10⁻⁶,求 pH 值 = ? (log 2 = 0.3)", "2.4", "3", "log2", width, height),
+      new Question("已知用中性泉水可以回血\n求泉水的 pH 值 = ？", "7", "0", "14", width, height),
+      new Question("36g 的水有多少 mole？", "2", "3", "1", width, height),
+      new Question("某一元弱酸 2M\nKa = 8 × 10⁻⁶，求 pH 值？\n(log 2 = 0.3)", "2.4", "3", "log2", width, height),
     };
 
     handler = onAnswer;
@@ -121,7 +124,6 @@ public class QuizUI {
       new Question(title2, a2, b2, c2, width, height),
       new Question(title3, a3, b3, c3, width, height),
     };
-
 
     handler = onAnswer;
   }
@@ -160,25 +162,21 @@ public class QuizUI {
       
 
     }
-
-    popMatrix();
     popStyle();
-
+    popMatrix();
   }
 
   public void display(color BackGroundColor) {
     
     if (current == null) return;
 
+    pushStyle();
     if (chozenDiff == -1) 
     {
       displayDiffChoose();
       return;
     
     }
-
-
-
 
     current[chozenDiff].Draw(BackGroundColor);
     int choice = current[chozenDiff].DetectAns();
@@ -192,16 +190,16 @@ public class QuizUI {
     // to make it operate the choice "right after i answer it"
     // and the GC will delete the finished cuz its a local variable
     // in case anyone doesnt know
+    popStyle();
+  }
+  
+  private void reset()
+  {
+    aniTime = 0;
+    chozenDiff = -1;
+    for (int i = 0; i < diffBut.length; i++) { diffBut[i].centery = 0; }
   }
 }
-
-
-
-
-
-
-
-
 
 public class Question
 {
@@ -248,7 +246,7 @@ public class Question
 
   public void Draw(color BackGroundColor)
   {
-
+    pushStyle();
     if(!AnimationDone)
     {
       int spreadSpeed = 20;
@@ -374,7 +372,7 @@ public class Question
       fill(0);
       textSize(35);
       textAlign(CENTER, CENTER);
-      text(this.questionText,this.wid/2,this.hei/2+this.hei/7);
+      text(this.questionText,this.wid/2,this.hei/2+this.hei/4);
 
       
       this.ans1.printButton( 5 ,107, 71, 30, 138, 108, 76 , 25 , 0 , 0 , 0);
@@ -384,8 +382,7 @@ public class Question
       
       popStyle();
     }
-
-
+    popStyle();
   }
   
   public int DetectAns()
@@ -415,7 +412,7 @@ public class Question
     fill(0);
     textSize(35);
     textAlign(CENTER, CENTER);
-    text(this.questionText,this.wid/2,Hei-this.hei/4+this.hei/7);
+    text(this.questionText,this.wid/2,Hei);
     
     popStyle();
   }

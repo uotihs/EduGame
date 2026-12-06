@@ -6,35 +6,42 @@ int[][] roomDisData;
 MobData[][][] mobData;
 ObstacleData[][][] obsData;
 
-boolean[] obsArr;
 final int rows = 7, columns = 9;
 
 float gridSize, transitionTimer = 0;
 float baseWidth = 935, baseHeight = 765, winScale = 1.0, offsetX = 0, offsetY = 0;
 TransDir transDir;
 int currentRow = 2, currentColumn = 2, bossKilled = 0;
-Player player;
-Weapon weapon;
-Mob legMob = null;
-Boss boss = null;
-CutScene cutScene;
-Particles particleHandler;
+
 boolean isFirst = true, up = false, down = false, left = false,
   right = false, isShooting = false, isPaused = false;
+boolean[] chestLooted = {false, false, false};
 
+boolean[] obsArr;
 ArrayList<Mob> mobArr;
 ArrayList<Mob>[] mobGridArr;
 ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
   splitParentArr = new ArrayList<Bullet> ();
 
-PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage;
-PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
-  mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[8];
-PFont mandarinFont;
-
+Player player;
+Weapon weapon;
+Mob legMob = null;
+Boss boss = null;
+CutScene cutScene;
+QuizUI quiz;
 StartPanel startPanel;
 basicScenePauseUI bsPUI;
-basicSceneUI bsUI; 
+basicSceneUI bsUI;
+Particles particleHandler;
+
+PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage;
+PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
+  mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[7];
+PFont mandarinFont;
+
+//dev testing mode
+boolean devMode = false;
+final int devR = 4, devC = 2;
 
 
 
@@ -113,13 +120,14 @@ void draw()
   renderMobs();
   player.renderPlayer();
   weapon.renderWeapon();
+  showHint();
   renderBossHealthBar();
   if(!isPaused && transitionTimer <= 0) { particleHandler.move(); }
   
   popMatrix();
   
   if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
-  bsUI.printUI();
+  if(quiz.current == null) { bsUI.printUI(); }
   if(transitionTimer > 0)
   {
     updateTransition();
@@ -130,6 +138,8 @@ void draw()
     cutScene.renderCutScene();
     cutScene.updateCutSceneTimer();
   }
+  quiz.display(#2A8100);
+  renderBlackBars();
 }
 
 void keyPressed() { updateDirection(true); }

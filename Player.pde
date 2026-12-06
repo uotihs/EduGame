@@ -173,7 +173,7 @@ public class Player
       {
         bulletArr.add(
           new Bullet(playerX + playerSize / 2, playerY + playerSize / 2,
-          mouseX - 15, mouseY - 15, 100, 0, TargetType.MOBS));
+          mouseX - 15, mouseY - 15, devMode? 100 : 10, 0, TargetType.MOBS));
           GunShootSound.Play();
         playerAmmos -= 1;
         if(playerAmmos <= 0) { isReloading = true; }
