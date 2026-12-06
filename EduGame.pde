@@ -6,39 +6,42 @@ int[][] roomDisData;
 MobData[][][] mobData;
 ObstacleData[][][] obsData;
 
-boolean[] obsArr;
 final int rows = 7, columns = 9;
 
 float gridSize, transitionTimer = 0;
 float baseWidth = 935, baseHeight = 765, winScale = 1.0, offsetX = 0, offsetY = 0;
 TransDir transDir;
 int currentRow = 2, currentColumn = 2, bossKilled = 0;
+
+boolean isFirst = true, up = false, down = false, left = false,
+  right = false, isShooting = false, isPaused = false;
+boolean[] chestLooted = {false, false, false};
+
+boolean[] obsArr;
+ArrayList<Mob> mobArr;
+ArrayList<Mob>[] mobGridArr;
+ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
+  splitParentArr = new ArrayList<Bullet> ();
+
 Player player;
 Weapon weapon;
 Mob legMob = null;
 Boss boss = null;
 CutScene cutScene;
 QuizUI quiz;
+StartPanel startPanel;
+basicScenePauseUI bsPUI;
+basicSceneUI bsUI;
 Particles particleHandler;
-boolean isFirst = true, up = false, down = false, left = false,
-  right = false, isShooting = false, isPaused = false;
-//dev testing mode
-boolean godMode = false;
-boolean[] chestLooted = {false, false, false};
-
-ArrayList<Mob> mobArr;
-ArrayList<Mob>[] mobGridArr;
-ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
-  splitParentArr = new ArrayList<Bullet> ();
 
 PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage;
 PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
   mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[7];
 PFont mandarinFont;
 
-StartPanel startPanel;
-basicScenePauseUI bsPUI;
-basicSceneUI bsUI; 
+//dev testing mode
+boolean devMode = false;
+final int devR = 4, devC = 2;
 
 public void settings()
 {
@@ -99,11 +102,8 @@ void draw()
   
   popMatrix();
   
-  if(quiz.current == null)
-  {
-    if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
-    bsUI.printUI();
-  }
+  if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
+  if(quiz.current == null) { bsUI.printUI(); }
   if(transitionTimer > 0)
   {
     updateTransition();

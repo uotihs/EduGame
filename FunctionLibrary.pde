@@ -74,6 +74,7 @@ public void startNewGame()
   
   currentRow = 2;
   currentColumn = 2;
+  if(devMode) { currentRow = devR; currentColumn = devC; }
   bossKilled = 0;
   transitionTimer = 0;
   legMob = null;
@@ -86,7 +87,7 @@ public void startNewGame()
   cutScene = new CutScene();
   particleHandler.clearParticles();
   quiz = new QuizUI();
-  if(godMode) { return; }
+  if(devMode) { return; }
   cutScene.setCutSceneType(CutSceneType.GAME_INTRO);
   cutScene.setCutSceneTimer(80);
 }
