@@ -1,3 +1,5 @@
+
+
 public class Bullet
 {
   private float bulletX = 0, bulletY = 0;
@@ -45,7 +47,7 @@ public class Bullet
   private void damageTargets()
   {
     if((stepX == 0 && stepY == 0) || hasHitObject()) { return; }
-    if(targetType == TargetType.MOBS) { damageMobs(); }
+    if(targetType == TargetType.MOBS) { damageMobs();}
     else { damagePlayer(); }
   }
   
@@ -89,6 +91,7 @@ public class Bullet
       if(isOnTrajectory(bulletX + bulletSize / 2, bulletY + bulletSize / 2,
         mob.getMobX() + gridSize / 2, mob.getMobY() + gridSize / 2))
       {
+          MonsterHurtSound.Play();
           mob.addMobHealth(bulletDamage * -1);
           mob.gotHit();
           hasHit = HitResult.HIT_TARGET;
@@ -102,6 +105,7 @@ public class Bullet
     if(isOnTrajectory(bulletX + bulletSize / 2, bulletY + bulletSize / 2,
         player.getPlayerX() + gridSize / 2, player.getPlayerY() + gridSize / 2))
     {
+      PlayerHurtSound.Play();
       player.addPlayerHealth(bulletDamage * -1);
       player.gotHit();
       hasHit = HitResult.HIT_TARGET;
