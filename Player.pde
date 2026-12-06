@@ -4,11 +4,12 @@ public class Player
   private float playerX=0, playerY=0, playerSize=0;
   private float speed = 10;
   private int playerHealth = 0;
-  private final int maxPlayerHealth = 100;
+  private int maxPlayerHealth = 100;
   private int preRow = 0, preColumn = 0, distLimit = 3;
   private int playerAmmos = 0, reloadTimer = 0, hitTimer = 0;
-  private boolean isReloading = false;
-  private final int maxAmmos = 6, reloadDuration = 35;
+  private boolean isReloading = false, canRevive = false;
+  private int maxAmmos = 6, reloadDuration = 35;
+  private int revivePercentage = 0, vulnerDuration = 10, regenPercentage = 0;
   // we can consider doing acceleration to get smoother movement?
   
   public Player()
@@ -163,6 +164,33 @@ public class Player
     }
   }
   
+  public void physicsUpgrade(int level)
+  {
+    canRevive = true;
+    revivePercentage = 50 + 25 * level;
+  }
+  
+  public void mathUpgrade(int level)
+  {
+    if(level >= 0) { vulnerDuration += 4;}
+    if(level >= 1)
+    {
+      maxAmmos += 2;
+      playerAmmos = maxAmmos;
+      reloadDuration -= 10;
+    }
+    if(level >= 2)
+    {
+      maxPlayerHealth += 50;
+      addPlayerHealth(50);
+    }
+  }
+  
+  public void chemistryUpgrade(int level)
+  {
+    regenPercentage = 1 + 2 * level;
+  }
+  
   public void shoot()
   {
     if(transitionTimer > 0 || cutScene.getCutSceneType() != null
@@ -204,7 +232,7 @@ public class Player
     if(hitTimer > 0)
     {
       blendMode(SUBTRACT);
-      if(hitTimer > 6) { tint(#0B8AA2); }
+      if(hitTimer > vulnerDuration - 4) { tint(#0B8AA2); }
       else { tint(#101F64); }
       image(playerImage, playerX, playerY, playerSize, playerSize);
       noTint();
@@ -253,13 +281,12 @@ public class Player
   public float getPlayerX() { return playerX; }
   public float getPlayerY() { return playerY; }
   public float getPlayerSize() { return playerSize; }
+  public int getMaxPlayerHealth() { return maxPlayerHealth; }
+  public int getRegenPercentage() { return regenPercentage; }
   
   public void setPlayerX(float inputValue) { this.playerX = inputValue; }
   public void setPlayerY(float inputValue) { this.playerY = inputValue; }
-  public void gotHit()
-  {
-    if(hitTimer == 0) { hitTimer = 10; }
-  }
+  public void gotHit() { if(hitTimer == 0) { hitTimer = vulnerDuration; }}
   public void updateHitTimer() { hitTimer = max(hitTimer - 1, 0); }
   public void reload()
   {
@@ -274,14 +301,16 @@ public class Player
     {
       this.playerHealth = min(max(playerHealth + inputValue, 0), maxPlayerHealth);
     }
-    if(inputValue > 0)
+    if(isDead() && canRevive)
     {
-      particleHandler.addHealing(playerX + playerSize / 2, playerY + playerSize / 2); 
+      canRevive = false;
+      playerHealth = int(maxPlayerHealth * revivePercentage / 100.0);
+      //some visual effect later.
     }
-    else
-    {
-      particleHandler.addBleed(playerX + playerSize / 2, playerY + playerSize / 2);
-    }
+    float centerX = playerX + playerSize / 2,
+      centerY = playerY + playerSize / 2;
+    if(inputValue > 0) { particleHandler.addHealing(centerX, centerY); }
+    else { particleHandler.addBleed(centerX, centerY); }
   }
 }
 

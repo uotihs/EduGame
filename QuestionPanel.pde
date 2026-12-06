@@ -199,6 +199,8 @@ public class QuizUI {
     chozenDiff = -1;
     for (int i = 0; i < diffBut.length; i++) { diffBut[i].centery = 0; }
   }
+  
+  public int getChozenDiff() { return chozenDiff; }
 }
 
 public class Question
