@@ -80,6 +80,7 @@ public void startNewGame()
   legMob = null;
   boss = null;
   isPaused = false;
+  chestLooted = new boolean[] {false, false, false};
   updateAllArrays();
   
   player = new Player();
@@ -128,8 +129,17 @@ public void openChest()
   {
     quiz.askForPhysic(
       (int choice) -> {
-        if(choice == 2) println("O");
-        else println("X");
+        if(choice == 2)
+        {
+          println("O");
+          player.physicsUpgrade(quiz.getChozenDiff());
+          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
+        }
+        else
+        {
+          println("X");
+          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
+        }
         isPaused = false;
       }
     );
@@ -138,8 +148,17 @@ public void openChest()
   {
     quiz.askForMath(
       (int choice) -> {
-        if(choice == 3) println("O");
-        else println("X");
+        if(choice == 3)
+        {
+          println("O");
+          player.mathUpgrade(quiz.getChozenDiff());
+          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
+        }
+        else
+        {
+          println("X");
+          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
+        }
         isPaused = false;
       }
     );
@@ -148,8 +167,17 @@ public void openChest()
   {
     quiz.askForChemistry(
       (int choice) -> {
-        if(choice == 1) println("O");
-        else println("X");
+        if(choice == 1)
+        {
+          println("O");
+          player.chemistryUpgrade(quiz.getChozenDiff());
+          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
+        }
+        else
+        {
+          println("X");
+          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
+        }
         isPaused = false;
       }
     );
