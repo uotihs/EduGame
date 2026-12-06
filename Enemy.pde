@@ -435,6 +435,7 @@ public class Mob
   public void addMobHealth(int inputValue)
   {
     this.mobHealth = min(max(mobHealth + inputValue, 0), initMobHealth);
+    if(this.mobHealth == 0) MonsterDieSound.Play();
     particleHandler.addBleed(mobX + mobSize / 2, mobY + mobSize / 2);
   }
   public void addAttackCooldown(int inputValue)
