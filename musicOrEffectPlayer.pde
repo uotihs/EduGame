@@ -23,15 +23,18 @@ void setup() {
 
 */
 
-
 import processing.sound.*;
 
 public static class Music {
-  private final SoundFile sound;
-  private final boolean isMusic;
+  public final SoundFile sound;
+  public final boolean isMusic;
 
-  private static float musicVolume = 0.5f;
-  private static float effectVolume = 0.5f;
+  public static float musicVolume = 0.5f;
+  public static float effectVolume = 0.5f;
+
+
+
+
 
   // to modify all music
   private static final ArrayList<Music> sounds = new ArrayList<Music>();

@@ -43,6 +43,20 @@ PFont mandarinFont;
 boolean devMode = false;
 final int devR = 4, devC = 2;
 
+
+
+
+public Music PlayerHurtSound;
+public Music MonsterHurtSound;
+public Music RewardSound;
+public Music MonsterDieSound;
+public Music GunShootSound;
+public Music BackGroundMusic;
+
+
+
+
+
 public void settings()
 {
   fullScreen(P2D);
@@ -53,6 +67,16 @@ void setup()
 {
   frameRate(30);
   ((PGraphicsOpenGL)g).textureSampling(2);
+
+
+  PlayerHurtSound = new Music(this,"sounds/SFX_Player_Hurt.ogg",false);
+  MonsterHurtSound = new Music(this,"sounds/SFX_Monster_Hurt.ogg",false);
+  RewardSound = new Music(this,"sounds/SFX_Reward.ogg",false);
+  MonsterDieSound = new Music(this,"sounds/SFX_Monster_Die.ogg",false);
+  GunShootSound = new Music(this,"sounds/SFX_Gun_Shoot.ogg",false);
+  BackGroundMusic = new Music(this,"sounds/BGM_Arcade_Study_Seamless_Loop.ogg",true);
+
+  BackGroundMusic.Loop();  
   initializeGame();
 }
 
