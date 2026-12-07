@@ -87,9 +87,7 @@ class StartPanel
         if(creditB.checkmouse()) return 2;
         return 0;
     }
-
-
-
+    
     public void setNowPage(int inputValue) { this.nowPage = inputValue; }
 }
 
@@ -116,6 +114,7 @@ class basicScenePauseUI
 
   public void printUI()
   {
+    pushStyle();
     if(isPaused && cutScene.getCutSceneType() == null)
     {
       rectMode(CENTER);
@@ -125,6 +124,7 @@ class basicScenePauseUI
       fill(0,0,0);
       text("testing pause panel",wid/2,hei/2);
 
+      textSize(30);
       if(musicSoundBar != null)
       {
         text("Music",wid/2 + wid/18 - wid/4 -60 , hei/2 - hei/6 - hei/12 );
@@ -136,7 +136,7 @@ class basicScenePauseUI
       }
       if(effectSoundBar != null)
       {
-        text("effectS",wid/2 + wid/18 - wid/4 -60 ,
+        text("Effect",wid/2 + wid/18 - wid/4 -60 ,
           hei/2 - hei/6 - hei/12 + hei/12 );
         effectSoundBar.printSlider();
         EffectSoundValue = effectSoundBar.nowValue();
@@ -145,6 +145,7 @@ class basicScenePauseUI
         Music.EffectVolumeChange(EffectSoundValue/100);
       }
     }
+    popStyle();
   }
 }
 

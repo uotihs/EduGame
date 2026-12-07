@@ -14,12 +14,18 @@ public class CutScene
     public String getCardSpeaker() { return cardSpeaker; }
     public String getCardText() { return cardText; }
     public int getCardDuration() { return cardDuration; }
+    
+    public void setCardText(String inputString) { this.cardText = inputString; }
   }
   
   CutSceneType cutSceneType = null;
   int cutSceneTimer = 0, cardIndex = 0;
   boolean canContinue = false;
   
+  CutSceneCard upgradeCard = new CutSceneCard("", "", 80);
+  String[] physicsUpgradeText = {"能夠以 ", "% 血量復活一次"};
+  String[] mathUpgradeText = {"受傷無敵時間增加", "最大子彈量增加\n換彈時間減少", "最大血量增加"};
+  String chemistryUpgradeText = "子彈擊中回血 ";
   CutSceneCard gameOverCard = new CutSceneCard("：Game Over", "挑戰失敗..."+
     "\n一覺醒來什麼都記不得了\n期末考哭哭", 80),
     winCard = new CutSceneCard("：You Won", "挑戰成功！"+
@@ -48,11 +54,30 @@ public class CutScene
       if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { cutSceneTimer = 100; }
       else if(cutSceneType == CutSceneType.BOSS_INTRO) { cutSceneTimer = 50; }
     }
-    if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY) { finalDoorDisplay(); }
-    else if(cutSceneType == CutSceneType.BOSS_INTRO) { bossIntro(); }
-    else if(cutSceneType == CutSceneType.GAME_INTRO) { gameIntro(); }
-    else if(cutSceneType == CutSceneType.GAME_OVER) { gameOverCutScene(); }
-    else if(cutSceneType == CutSceneType.WIN) { winCutScene(); }
+    switch(cutSceneType)
+    {
+      case FINAL_DOOR_DISPLAY:
+        finalDoorDisplay();
+        break;
+      case BOSS_INTRO:
+        bossIntro();
+        break;
+      case GAME_INTRO:
+        gameIntro();
+        break;
+      case GAME_OVER:
+        gameOverCutScene();
+        break;
+      case WIN:
+        winCutScene();
+        break;
+      case Q_CORRECT:
+        questionCorrectCutScene();
+        break;
+      case Q_WRONG:
+        questionWrongCutScene();
+        break;
+    }
   }
   
   private void finalDoorDisplay()
@@ -275,6 +300,34 @@ public class CutScene
       (t * 0.5 + sin(t * 0.3)) % TWO_PI};
   }
   
+  private void questionCorrectCutScene()
+  {
+    if(cutSceneTimer == 0 && canContinue)
+    {
+      isPaused = false;
+      cutSceneType = null;
+      canContinue = false;
+      return;
+    }
+    fill(#41A034, 150);
+    rect(0, 0, width, height);
+    typewriter(upgradeCard);
+  }
+  
+  private void questionWrongCutScene()
+  {
+    if(cutSceneTimer == 0 && canContinue)
+    {
+      isPaused = false;
+      cutSceneType = null;
+      canContinue = false;
+      return;
+    }
+    fill(#DE1D2D, 150);
+    rect(0, 0, width, height);
+    typewriter(upgradeCard);
+  }
+  
   private void typewriter(CutSceneCard thisCard)
   {
     pushMatrix();
@@ -323,6 +376,42 @@ public class CutScene
       text("[ SPACE \uEA88 ]", 0, anchorY + floatY);
     }
     popMatrix();
+  }
+  
+  public void correct(int subject, int level)
+  {
+    cutSceneType = CutSceneType.Q_CORRECT;
+    cutSceneTimer = upgradeCard.getCardDuration();
+    String thisString = "答對了！獲得升級：\n";
+    if(subject == 1)
+    {
+      thisString += physicsUpgradeText[0] +
+        (50 + 25 * level) + physicsUpgradeText[1];
+    }
+    else if(subject == 2)
+    {
+      for(int i = 0; i < 3; i++)
+      {
+        if(level >= i)
+        {
+          if(i > 0) { thisString += "\n"; }
+          thisString += mathUpgradeText[i];
+        }
+      }
+    }
+    else if(subject == 3)
+    {
+      thisString += chemistryUpgradeText +  
+        (1 + 2 * level) + "%";
+    }
+    upgradeCard.setCardText(thisString);
+  }
+  
+  public void wrong()
+  {
+    cutSceneType = CutSceneType.Q_WRONG;
+    cutSceneTimer = upgradeCard.getCardDuration();
+    upgradeCard.setCardText("答錯了！\n與知識之神的\n祝福差肩而過");
   }
   
   public CutSceneType getCutSceneType() { return cutSceneType; }

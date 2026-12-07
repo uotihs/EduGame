@@ -193,6 +193,40 @@ public class QuizUI {
     popStyle();
   }
   
+  public void handleQuizResult(int roomType, int thisChoice, int correctChoice)
+  {
+    if(thisChoice == correctChoice)
+    {
+      println("O");
+      applyUpgrade(roomType);
+      player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
+      cutScene.correct(roomType, quiz.getChozenDiff());
+    }
+    else
+    {
+      println("X");
+      player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
+      cutScene.wrong();
+    }
+    isPaused = false; 
+  }
+  
+  private void applyUpgrade(int roomType)
+  {
+    switch(roomType)
+    {
+      case 1:
+        player.physicsUpgrade(chozenDiff);
+        break;
+      case 2:
+        player.mathUpgrade(chozenDiff);
+        break;
+      case 3:
+        player.chemistryUpgrade(chozenDiff);
+        break;
+    }
+  }
+  
   private void reset()
   {
     aniTime = 0;
