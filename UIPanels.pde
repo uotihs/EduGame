@@ -101,6 +101,7 @@ class basicScenePauseUI
 
   public SliderBar musicSoundBar;
   public SliderBar effectSoundBar;
+  public Button particleButton;
 
   public basicScenePauseUI(int wid,int hei)
   {
@@ -110,6 +111,8 @@ class basicScenePauseUI
       hei / 2 - hei / 6 - hei / 12 , wid / 2, hei / 24);
     effectSoundBar = new SliderBar(wid / 2 + wid / 18 ,
       hei / 2 - hei / 6 - hei / 12 + hei / 12 ,wid / 2,hei / 24);
+    
+    particleButton = new Button("允許粒子效果",wid/3-wid/15+10,hei/2-hei/15,wid/8+50,hei/12);
   }
 
   public void printUI()
@@ -117,17 +120,19 @@ class basicScenePauseUI
     pushStyle();
     if(isPaused && cutScene.getCutSceneType() == null)
     {
+      strokeWeight(8);
+      stroke(99 , 75 , 47);
       rectMode(CENTER);
-      fill(200,200,200);
+      fill( 153 ,126, 95);
       rect(wid/2,hei/2,wid/1.5,hei/1.5);
-      textAlign(CENTER, CENTER);
-      fill(0,0,0);
-      text("testing pause panel",wid/2,hei/2);
+      // textAlign(CENTER, CENTER);
+      fill(89 , 65 , 37);
+      // text("testing pause panel",wid/2,hei/2);
 
       textSize(30);
       if(musicSoundBar != null)
       {
-        text("Music",wid/2 + wid/18 - wid/4 -60 , hei/2 - hei/6 - hei/12 );
+        text("音樂音量",wid/2 + wid/18 - wid/4 -60-5 , hei/2 - hei/6 - hei/12 );
         musicSoundBar.printSlider();
         MusicSoundValue = musicSoundBar.nowValue();
 
@@ -136,7 +141,7 @@ class basicScenePauseUI
       }
       if(effectSoundBar != null)
       {
-        text("Effect",wid/2 + wid/18 - wid/4 -60 ,
+        text("音效音量",wid/2 + wid/18 - wid/4 -60-5 ,
           hei/2 - hei/6 - hei/12 + hei/12 );
         effectSoundBar.printSlider();
         EffectSoundValue = effectSoundBar.nowValue();
@@ -144,8 +149,17 @@ class basicScenePauseUI
         // assign the value to the music player 
         print(EffectSoundValue);
         Music.EffectVolumeChange(EffectSoundValue/100);
+
+        
+        particleButton.checkmouse();
+
+        particleButton.printButton(5, 99 , 75 , 47 ,255 , 255 , 255, 20 ,99 , 75 , 47);
+
       }
     }
+
+
+
     popStyle();
   }
 }

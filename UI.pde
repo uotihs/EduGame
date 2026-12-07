@@ -93,16 +93,41 @@ public class Button{
         
         
       }
+      // public void printButton(int strokeW ,int sr,int sg,int sb,int br,int bg,int bb,int textS,int tr,int tg,int tb)
+      // {
+
+      //   strokeWeight(strokeW);
+      //   stroke(sr,sg,sb);
+      //   fill(br,bg,bb);
+      //   if(onit && br>20 && bg>20 && bb>20) fill(br-20,bg-20,bb-20);
+      //   else if(onit) fill(#D8D8D8);
+
+      //   if(pressed&& br>70 && bg>70 && bb>70)fill(br-70,bg-70,bb-70);
+      //   else if(pressed) fill(#5D5C5C);
+        
+      //   rectMode(CENTER);
+      //   rect(this.centerx,this.centery,this.width1,this.height1);
+        
+      //   if(word!=null)
+      //   {
+      //     textSize(textS);
+      //     textAlign(CENTER,CENTER);
+      //     fill(tr,tg,tb);
+      //     text(word,centerx,centery);
+      //   }
+        
+        
+      // }
+
       public void printButton(int strokeW ,int sr,int sg,int sb,int br,int bg,int bb,int textS,int tr,int tg,int tb)
       {
-
         strokeWeight(strokeW);
         stroke(sr,sg,sb);
         fill(br,bg,bb);
-        if(onit && br>10 && bg>10 && bb>10) fill(br-10,bg-10,bb-10);
+        if(onit) fill((br+sr) /2,(bg+sg)/2,(bb+sb)/2);
         else if(onit) fill(#D8D8D8);
 
-        if(pressed&& br>20 && bg>20 && bb>20)fill(br-20,bg-20,bb-20);
+        if(pressed && sr<255-20 && sg<255-20 && sb<255-20)fill(sr+20,sg+20,sb+20);
         else if(pressed) fill(#5D5C5C);
         
         rectMode(CENTER);
@@ -229,16 +254,16 @@ public class SliderBar
     strokeWeight(6);
     stroke(255);
     line(left, centery, right, centery);
-    stroke(#5588CC);
+    stroke(99 , 75 , 47);
     line(left, centery, knobX, centery);
 
-    strokeWeight(2);
-    stroke(80);
+    strokeWeight(5);
+    stroke(99 , 75 , 47);
     fill(255);
     if (this.onit) fill(#D8D8D8);
-    if (this.pressed) fill(#5D5C5C);
-    ellipseMode(CENTER);
-    ellipse(knobX, centery, this.height1, this.height1);
+    if (this.pressed) fill(99 +20, 75+20 , 47+20);
+    rectMode(CENTER);
+    rect(knobX, centery, this.height1, this.height1);
 
     popStyle();
   }
