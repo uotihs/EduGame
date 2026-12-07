@@ -21,7 +21,7 @@ boolean[] obsArr;
 ArrayList<Mob> mobArr;
 ArrayList<Mob>[] mobGridArr;
 ArrayList<Bullet> bulletArr = new ArrayList<Bullet>(),
-  splitParentArr = new ArrayList<Bullet> ();
+  splitParentArr = new ArrayList<Bullet>();
 
 Player player;
 Weapon weapon;
@@ -39,23 +39,12 @@ PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages
   mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[7];
 PFont mandarinFont;
 
+Music PlayerHurtSound, MonsterHurtSound, RewardSound,
+  MonsterDieSound, GunShootSound, BackGroundMusic;
+
 //dev testing mode
-boolean devMode = false;
-final int devR = 4, devC = 2;
-
-
-
-
-public Music PlayerHurtSound;
-public Music MonsterHurtSound;
-public Music RewardSound;
-public Music MonsterDieSound;
-public Music GunShootSound;
-public Music BackGroundMusic;
-
-
-
-
+static boolean devMode = false;
+final int devR = 2, devC = 4;
 
 public void settings()
 {
@@ -66,17 +55,7 @@ public void settings()
 void setup()
 {
   frameRate(30);
-  ((PGraphicsOpenGL)g).textureSampling(2);
-
-
-  PlayerHurtSound = new Music(this,"sounds/SFX_Player_Hurt.ogg",false);
-  MonsterHurtSound = new Music(this,"sounds/SFX_Monster_Hurt.ogg",false);
-  RewardSound = new Music(this,"sounds/SFX_Reward.ogg",false);
-  MonsterDieSound = new Music(this,"sounds/SFX_Monster_Die.ogg",false);
-  GunShootSound = new Music(this,"sounds/SFX_Gun_Shoot.ogg",false);
-  BackGroundMusic = new Music(this,"sounds/BGM_Arcade_Study_Seamless_Loop.ogg",true);
-
-  BackGroundMusic.Loop();  
+  ((PGraphicsOpenGL)g).textureSampling(2); 
   initializeGame();
 }
 

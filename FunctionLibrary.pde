@@ -13,7 +13,8 @@ public final int[][][] directions =
 public enum TargetType {PLAYER, MOBS}
 public enum TransDir {TUP, TDOWN, TLEFT, TRIGHT}
 public enum HitResult {NOT_HIT, HIT_OBS, HIT_TARGET}
-public enum CutSceneType {FINAL_DOOR_DISPLAY, BOSS_INTRO, GAME_INTRO, GAME_OVER, WIN}
+public enum CutSceneType {FINAL_DOOR_DISPLAY, BOSS_INTRO, GAME_INTRO, GAME_OVER, WIN,
+  Q_CORRECT, Q_WRONG}
 public enum ParticleType {BULLET_TRACE, BULLET_SPARK, HEALING, BLEED,
   MOB_SUMMON, MOB_DIE}
 
@@ -56,11 +57,13 @@ public void initializeGame()
   width = (int)baseWidth; height = (int)baseHeight;
   saver = new SaveManager();
   initializeImages();
+  initializeSounds();
   gridSize = width / 11;
   particleHandler = new Particles();
   startPanel = new StartPanel(width,height);
   bsPUI = new basicScenePauseUI(width,height);
   bsUI = new basicSceneUI(width,height,bsPUI);
+  BackGroundMusic.Loop(); 
   width = realW; height = realH;
 }
 
@@ -123,64 +126,20 @@ public void updateDirection(boolean inputValue)
 public void openChest()
 {
   int thisRoomValue = roomDisData[currentRow][currentColumn];
+  int roomType = thisRoomValue / 10;
   chestLooted[thisRoomValue / 10 - 1] = true;
   isPaused = true;
-  if(thisRoomValue / 10 == 1)
+  switch(roomType)
   {
-    quiz.askForPhysic(
-      (int choice) -> {
-        if(choice == 2)
-        {
-          println("O");
-          player.physicsUpgrade(quiz.getChozenDiff());
-          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
-        }
-        else
-        {
-          println("X");
-          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
-        }
-        isPaused = false;
-      }
-    );
-  }
-  else if(thisRoomValue / 10 == 2)
-  {
-    quiz.askForMath(
-      (int choice) -> {
-        if(choice == 3)
-        {
-          println("O");
-          player.mathUpgrade(quiz.getChozenDiff());
-          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
-        }
-        else
-        {
-          println("X");
-          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
-        }
-        isPaused = false;
-      }
-    );
-  }
-  else if(thisRoomValue / 10 == 3)
-  {
-    quiz.askForChemistry(
-      (int choice) -> {
-        if(choice == 1)
-        {
-          println("O");
-          player.chemistryUpgrade(quiz.getChozenDiff());
-          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
-        }
-        else
-        {
-          println("X");
-          player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
-        }
-        isPaused = false;
-      }
-    );
+    case 1:
+      quiz.askForPhysic((int choice) -> quiz.handleQuizResult(roomType, choice, 2));
+      break;
+    case 2:
+      quiz.askForMath((int choice) -> quiz.handleQuizResult(roomType, choice, 3));
+      break;
+    case 3:
+      quiz.askForChemistry((int choice) -> quiz.handleQuizResult(roomType, choice, 1));
+      break;
   }
 }
 
@@ -597,6 +556,16 @@ public void initializeImages()
   {
     pauseButtonImages[i] = pause.get(tileSize * i, 0, tileSize, tileSize); 
   }
+}
+
+public void initializeSounds()
+{
+  PlayerHurtSound = new Music(this,"sounds/SFX_Player_Hurt.ogg",false);
+  MonsterHurtSound = new Music(this,"sounds/SFX_Monster_Hurt.ogg",false);
+  RewardSound = new Music(this,"sounds/SFX_Reward.ogg",false);
+  MonsterDieSound = new Music(this,"sounds/SFX_Monster_Die.ogg",false);
+  GunShootSound = new Music(this,"sounds/SFX_Gun_Shoot.ogg",false);
+  BackGroundMusic = new Music(this,"sounds/BGM_Arcade_Study_Seamless_Loop.ogg",true); 
 }
 
 public void tmpPrintRoomDisData()

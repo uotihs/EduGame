@@ -178,6 +178,7 @@ public class Player
       maxAmmos += 2;
       playerAmmos = maxAmmos;
       reloadDuration -= 10;
+      reloadTimer = reloadDuration;
     }
     if(level >= 2)
     {
@@ -297,6 +298,7 @@ public class Player
   }
   public void addPlayerHealth(int inputValue)
   {
+    if(inputValue == 0) { return; }
     if(hitTimer == 0 || inputValue > 0)
     {
       this.playerHealth = min(max(playerHealth + inputValue, 0), maxPlayerHealth);

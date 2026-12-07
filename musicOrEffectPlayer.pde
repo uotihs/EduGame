@@ -32,10 +32,6 @@ public static class Music {
   public static float musicVolume = 0.5f;
   public static float effectVolume = 0.5f;
 
-
-
-
-
   // to modify all music
   private static final ArrayList<Music> sounds = new ArrayList<Music>();
 
