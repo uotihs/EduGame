@@ -142,6 +142,7 @@ class basicScenePauseUI
         EffectSoundValue = effectSoundBar.nowValue();
 
         // assign the value to the music player 
+        print(EffectSoundValue);
         Music.EffectVolumeChange(EffectSoundValue/100);
       }
     }

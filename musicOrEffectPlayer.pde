@@ -62,7 +62,7 @@ public static class Music {
 
     effectVolume = value;
     for (Music audio : sounds) {
-      if (!audio.isMusic) audio.sound.amp(value);
+      if (audio.isMusic) audio.sound.amp(value);
     }
   }
 
