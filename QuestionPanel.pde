@@ -208,7 +208,6 @@ public class QuizUI {
       player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
       cutScene.wrong();
     }
-    isPaused = false; 
   }
   
   private void applyUpgrade(int roomType)

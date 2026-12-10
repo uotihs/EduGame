@@ -8,10 +8,11 @@ ObstacleData[][][] obsData;
 
 final int rows = 7, columns = 9;
 
-float gridSize, transitionTimer = 0;
+float gridSize;
 float baseWidth = 935, baseHeight = 765, winScale = 1.0, offsetX = 0, offsetY = 0;
 TransDir transDir;
-int currentRow = 2, currentColumn = 2, bossKilled = 0;
+int currentRow = 2, currentColumn = 2, bossKilled = 0,
+  transitionTimer = 0, clickTimer = 0, shakeTimer = 0;
 
 boolean isFirst = true, up = false, down = false, left = false,
   right = false, isShooting = false, isPaused = false;
@@ -34,7 +35,7 @@ basicScenePauseUI bsPUI;
 basicSceneUI bsUI;
 Particles particleHandler;
 
-PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage;
+PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage, cursorImage;
 PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
   mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[7];
 PFont mandarinFont;
@@ -55,6 +56,7 @@ public void settings()
 void setup()
 {
   frameRate(30);
+  noCursor();
   ((PGraphicsOpenGL)g).textureSampling(2); 
   initializeGame();
 }
@@ -65,15 +67,18 @@ void draw()
   background(0);
   translate(offsetX, offsetY);
   scale(winScale);
+  clickTimer = max(clickTimer - 1, 0);
 
   if(startPanel.nowPage != 1)
   {
     startPanel.draw();
+    renderCursor();
     return;
   }
   
   pushMatrix();
   focus();
+  shake();
   
   renderBackground();
   renderDoors();
@@ -81,6 +86,7 @@ void draw()
   
   if(!isPaused && transitionTimer <= 0)
   {
+    shakeTimer = max(shakeTimer - 1, 0);
     if(player.isDead()) { gameOver(); }
     player.move();
     player.shoot();
@@ -102,7 +108,6 @@ void draw()
   showHint();
   renderBossHealthBar();
   if(!isPaused && transitionTimer <= 0) { particleHandler.move(); }
-  
   popMatrix();
   
   if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
@@ -119,8 +124,13 @@ void draw()
   }
   quiz.display(#2A8100);
   renderBlackBars();
+  renderCursor();
 }
 
 void keyPressed() { updateDirection(true); }
 void keyReleased() { updateDirection(false); }
-void mousePressed() { if(!isPaused) { isShooting = true; } }
+void mousePressed()
+{
+  if(!isPaused) { isShooting = true; }
+  clickTimer = 10;
+}

@@ -123,6 +123,20 @@ public void updateDirection(boolean inputValue)
   }
 }
 
+public void renderCursor()
+{
+  pushMatrix();
+  pushStyle();
+  translate(mouseX, mouseY);
+  noStroke();
+  fill(#FFFFFF);
+  float cursorSize = 30 + sqrt(clickTimer * 2);
+  imageMode(CENTER);
+  image(cursorImage, 0, 0, cursorSize, cursorSize);
+  popStyle();
+  popMatrix();
+}
+
 public void openChest()
 {
   int thisRoomValue = roomDisData[currentRow][currentColumn];
@@ -191,6 +205,15 @@ public void focus()
   translate(focusX, focusY);
   scale(zoom);
   translate(-focusX, -focusY);
+}
+
+public void shake()
+{
+  if(shakeTimer > 0)
+  {
+    float delta = sqrt(shakeTimer);
+    translate(random(-delta, delta), random(-delta, delta));
+  }
 }
 
 public void renderMask()
@@ -403,6 +426,7 @@ public void bossRoomCleared()
   bulletArr.clear();
   player.addPlayerHealth(50);
   bossKilled += 1;
+  weapon.upgradeWeapon();
   cutScene.setCutSceneType(CutSceneType.FINAL_DOOR_DISPLAY);
   println("Boss clear: "+bossKilled);
 }
@@ -518,6 +542,7 @@ public void initializeImages()
   playerImage = loadImage("images/player.png");
   bossHealthBarFrame = loadImage("images/bossHealthBarFrame.png");
   miniMapImage = loadImage("images/minimap.png");
+  cursorImage = loadImage("images/cursor.png");
   int tileSize = 128;
   PImage spritesheet = loadImage("images/spritesheet.png");
   PImage bullets = loadImage("images/bullets.png");
