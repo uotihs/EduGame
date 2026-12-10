@@ -8,8 +8,10 @@ public class Player
   private int preRow = 0, preColumn = 0, distLimit = 3;
   private int playerAmmos = 0, reloadTimer = 0, hitTimer = 0;
   private boolean isReloading = false, canRevive = false;
-  private int maxAmmos = 6, reloadDuration = 35;
+  private int maxAmmos = 6, bulletDamage = 10, reloadDuration = 35;
   private int revivePercentage = 0, vulnerDuration = 10, regenPercentage = 0;
+  private final boolean[][] isBounces =
+    {{false}, {false, false, false}, {false, true, false}, {true, true, true}};
   // we can consider doing acceleration to get smoother movement?
   
   public Player()
@@ -23,6 +25,7 @@ public class Player
     playerAmmos = maxAmmos;
     reloadTimer = reloadDuration;
     isShooting = false;
+    if(devMode) { bulletDamage = 100; }
   }
   
   public void move()
@@ -197,17 +200,31 @@ public class Player
     if(transitionTimer > 0 || cutScene.getCutSceneType() != null
       || isPaused) { return; }
     if(isShooting)
-    { 
+    {
       if(playerAmmos > 0)
       {
-        bulletArr.add(
-          new Bullet(playerX + playerSize / 2, playerY + playerSize / 2,
-          mouseX - 15, mouseY - 15, devMode? 100 : 10, 0, TargetType.MOBS));
-          GunShootSound.Play();
+        spreadShoot(isBounces[weapon.getWeaponLevel()]);
+        GunShootSound.Play();
         playerAmmos -= 1;
         if(playerAmmos <= 0) { isReloading = true; }
       }
       isShooting = false;
+    }
+  }
+  
+  private void spreadShoot(boolean[] isBounce)
+  {
+    int steps = isBounce.length;
+    float centerX = playerX + playerSize / 2, centerY = playerY + playerSize / 2;
+    float targetAngle = atan2(mouseY - centerY, mouseX - centerX), spreadAngle = PI / 8;
+    for(int i = 0; i < steps; i++)
+    {
+      float thisAngle = targetAngle + (i - (steps - 1) / 2.0f) * spreadAngle;
+      bulletArr.add(
+        new Bullet(centerX - 15, centerY - 15,
+          centerX + gridSize * 2 * cos(thisAngle) - 15,
+          centerY + gridSize * 2 * sin(thisAngle) - 15,
+          bulletDamage, isBounce[i]? 2 : 0, TargetType.MOBS));
     }
   }
   
@@ -234,7 +251,12 @@ public class Player
     {
       blendMode(SUBTRACT);
       if(hitTimer > vulnerDuration - 4) { tint(#0B8AA2); }
-      else { tint(#101F64); }
+      else
+      {
+        blendMode(SUBTRACT);
+        if(hitTimer % 4 < 2) { tint(#071034); }
+        else { tint(#0F226A); }
+      }
       image(playerImage, playerX, playerY, playerSize, playerSize);
       noTint();
       blendMode(BLEND);
@@ -307,7 +329,13 @@ public class Player
     {
       canRevive = false;
       playerHealth = int(maxPlayerHealth * revivePercentage / 100.0);
-      //some visual effect later.
+      int steps = 8;
+      float centerX = playerX + playerSize / 2, centerY = playerY + playerSize / 2, d = gridSize * 2;
+      for(int i = 0; i < steps; i++)
+      {
+        particleHandler.addHealing(centerX + d * cos(TWO_PI / steps * i),
+          centerY + d * sin(TWO_PI / steps * i));
+      }
     }
     float centerX = playerX + playerSize / 2,
       centerY = playerY + playerSize / 2;

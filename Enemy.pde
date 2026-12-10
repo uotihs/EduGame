@@ -453,7 +453,7 @@ public class Boss
   private int bossType = 0, attackCooldown = 60,
     stage = 0, stageTimer = 0;
   private int narrowBurstLeft = 0, traceBulletsLeft = 0; 
-  private float lockedTargetAngle = 0;
+  private float lockedTargetAngle = 0, bossDisplayHealth = 0;
   private boolean isCharging = false;
   
   public Boss()
@@ -461,6 +461,7 @@ public class Boss
     teleportToLegMob();
     this.bossSize = gridSize;
     this.bossType = roomDisData[currentRow][currentColumn] / 10 - 1;
+    this.bossDisplayHealth = legMob.getMobHealth();
     if(bossType == 2) { legMob.setMobSpeed(0); }
   }
   
@@ -547,6 +548,7 @@ public class Boss
         centerBossX + cos(angle), centerBossY + sin(angle),
         10, 1, TargetType.PLAYER)); 
     }
+    shakeTimer = 10;
   }
   
   private void narrowRangeAttack()
@@ -638,6 +640,7 @@ public class Boss
   private void healing()
   {
     legMob.addMobHealth(30); 
+    bossDisplayHealth = legMob.getMobHealth();
     particleHandler.addHealing(bossX, bossY);
     particleHandler.addHealing(
         gridSize * 3 + gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
@@ -665,6 +668,8 @@ public class Boss
   
   public void renderBossHealthBar()
   {
+    updateDisplayHealth();
+    
     float dy = abs(player.getPlayerY() - gridSize), alpha = 0;
     if(dy < gridSize * 2)
     {
@@ -674,12 +679,23 @@ public class Boss
     
     image(bossHealthBarFrame, gridSize * 2, 0,
       gridSize * 7, gridSize);
-      
+    
+    /*
     fill(#E8070B);
     if(legMob.getHitTimer() <= 4 && legMob.getHitTimer() > 0) { fill(#FFDBDC); }
     rect(gridSize * 3, gridSize * (7.0 / 16),
       gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
       gridSize / 8);
+    */
+    fill(#FFDBDC);
+    rect(gridSize * 3, gridSize * (7.0 / 16),
+      gridSize * 5 * (bossDisplayHealth / legMob.getInitMobHealth()),
+      gridSize / 8);
+    fill(#E8070B);
+    rect(gridSize * 3, gridSize * (7.0 / 16),
+      gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
+      gridSize / 8);
+      
     if(legMob.getHitTimer() == 4)
     {
       particleHandler.addBleed(
@@ -689,6 +705,17 @@ public class Boss
     
     image(text[bossType], gridSize * 2, 0, gridSize * 3, gridSize);
     noTint();
+  }
+  
+  private void updateDisplayHealth()
+  {
+    float deltaHealth = legMob.getMobHealth() - bossDisplayHealth;
+    if(abs(deltaHealth) < 1)
+    {
+      bossDisplayHealth = legMob.getMobHealth();
+      return;
+    }
+    bossDisplayHealth += deltaHealth * 0.1;
   }
   
   public void addAttackCooldown(int inputValue)
