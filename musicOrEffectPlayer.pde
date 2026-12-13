@@ -62,12 +62,13 @@ public static class Music {
 
     effectVolume = value;
     for (Music audio : sounds) {
-      if (audio.isMusic) audio.sound.amp(value);
+      if (!audio.isMusic) audio.sound.amp(value);
     }
   }
 
   public void Play() {
-    sound.play(1.0f, volume()); 
+    if(volume() <= 0.001f) { return; }
+    sound.play(1.0f, volume());
   }
 
   public void Loop() {

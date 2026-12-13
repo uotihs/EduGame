@@ -25,7 +25,7 @@ class StartPanel
 
         startB = new Button("開始遊戲",wid * 6 / 7 - 2,hei/3 - hei/7 + 5,wid/4,hei/10);
         creditB = new Button("分工表",wid * 6 / 7 - 2,hei/2 - hei/6 - 10,wid/4,hei/10);
-        backCreditB = new Button("ll",wid - wid/10 , hei/10 + 10 ,wid/10,hei/10);
+        backCreditB = new Button("||",wid - wid/10 , hei/10 + 10 ,wid/10,hei/10);
     }
 
     public void draw()
@@ -47,7 +47,7 @@ class StartPanel
             noStroke();
             rect(gridSize * 4, gridSize * 0.23, gridSize * 8, gridSize * 1.15, 20);*/
             String title = "退選學生的獨語";
-            fill(#3D521C );
+            fill(#3D521C);
             noStroke();
             rectMode(CENTER);
             rect(gridSize * 8.3 + 1, gridSize * 0.75 + 1, 
@@ -64,7 +64,7 @@ class StartPanel
         else if(nowPage == 2) // credit
         {
             noStroke();
-            fill(105,192,97);
+            fill(#3D521C);
             rectMode(CENTER);
             rect(width/2,height/2,width,height);
 
@@ -72,10 +72,23 @@ class StartPanel
             backCreditB.printButton(10, 99 , 75 , 47 , 153,
               126, 95, 40 ,99 , 75 , 47);
             
-            fill(99 , 75 , 47 );
-            textSize(50);
-            text("credit\n 1. 吳文禾\n 2. 黃上銘\n 3. 薛宇峻\n"+
-              " 4. 郭峻愷\n 5. 林宥廷\n6. 黃暐宸",wid/5,hei/3+100);
+            fill(#85c526);
+            pushStyle();
+            textSize(45);
+            textAlign(LEFT, TOP);
+            text("分工表：\n"+
+              "1.吳文禾：遊戲主要框架、檔案讀存\n"+
+              "  角色與敵人行為和渲染、地圖與互動機制\n"+
+              "  技能與特效系統、Aseprite美術素材設計\n"+
+              "2.郭峻愷：音樂音效播放、題目動畫與系統\n"+
+              "  UI元件與各介面、Git教學與協作支援\n"+
+              "3.薛宇峻：遊戲測試、題目設計、簡報製作\n"+
+              "  進度管理、內容發想\n"+
+              "4.林宥廷：遊戲測試、題目設計、簡報製作\n"+
+              "  進度管理、內容發想\n"+
+              "5.黃暐宸：武器程式設計、遊戲測試\n  除錯測試\n"+
+              "6.黃上銘：音樂音效製作", gridSize * 0.4, gridSize * 0.7);
+            popStyle();
         }
         rectMode(CORNER);
         popMatrix();
@@ -112,7 +125,7 @@ class basicScenePauseUI
     effectSoundBar = new SliderBar(wid / 2 + wid / 18 ,
       hei / 2 - hei / 6 - hei / 12 + hei / 12 ,wid / 2,hei / 24);
     
-    particleButton = new Button("允許粒子效果",wid/3-wid/15+10,hei/2-hei/15,wid/8+50,hei/12);
+    particleButton = new Button("粒子：開啟",wid/3-wid/15+10,hei/2-hei/15,wid/8+50,hei/12);
   }
 
   public void printUI()
@@ -137,7 +150,7 @@ class basicScenePauseUI
         MusicSoundValue = musicSoundBar.nowValue();
 
         // assign the value to the music player 
-        Music.MusicVolumeChange(MusicSoundValue/100);
+        Music.MusicVolumeChange(MusicSoundValue/100.0f);
       }
       if(effectSoundBar != null)
       {
@@ -148,18 +161,17 @@ class basicScenePauseUI
 
         // assign the value to the music player 
         //print(EffectSoundValue);
-        Music.EffectVolumeChange(EffectSoundValue/100);
-
-        
-        particleButton.checkmouse();
-
-        particleButton.printButton(5, 99 , 75 , 47 ,255 , 255 , 255, 20 ,99 , 75 , 47);
-
+        Music.EffectVolumeChange(EffectSoundValue/100.0f);
       }
+      
+      if(particleButton.checkmouse())
+      {
+        particleHandler.flipIsParticleEnable();
+        particleButton.setButtonWord(particleHandler.getIsParticleEnable()?
+          "粒子：開啟" : "粒子：關閉");
+      }
+      particleButton.printButton(5, 99 , 75 , 47 ,255 , 255 , 255, 20 ,99 , 75 , 47);
     }
-
-
-
     popStyle();
   }
 }

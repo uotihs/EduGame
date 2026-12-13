@@ -6,12 +6,12 @@ public class Player
   private int playerHealth = 0;
   private int maxPlayerHealth = 100;
   private int preRow = 0, preColumn = 0, distLimit = 3;
-  private int playerAmmos = 0, reloadTimer = 0, hitTimer = 0;
-  private boolean isReloading = false, canRevive = false;
+  private int playerAmmos = 0, reloadTimer = 0, hitTimer = 0, idleTimer = 0, facing = 0;
+  private boolean isReloading = false, canRevive = false, isWalking = false;
   private int maxAmmos = 6, bulletDamage = 10, reloadDuration = 35;
-  private int revivePercentage = 0, vulnerDuration = 10, regenPercentage = 0;
+  private int revivePercentage = 0, vulnerDuration = 10, regenPosibility = 0;
   private final boolean[][] isBounces =
-    {{false}, {false, false, false}, {false, true, false}, {true, true, true}};
+    {{false}, {false, false}, {false, false, false}, {false, true, false}};
   // we can consider doing acceleration to get smoother movement?
   
   public Player()
@@ -25,19 +25,25 @@ public class Player
     playerAmmos = maxAmmos;
     reloadTimer = reloadDuration;
     isShooting = false;
-    if(devMode) { bulletDamage = 100; }
+    if(devMode) { bulletDamage = devDmg; }
   }
   
   public void move()
   {
+    facing = 0;
+    isWalking = false;
     if(up) { player.moveUp(); }
     if(down) { player.moveDown(); }
     if(left) { player.moveLeft(); }
     if(right) { player.moveRight(); }
+    if(isWalking && frameCount % 6 == 3) { PlayerFootstepSound.Play(); }
   }
   
   public void moveUp()
-  { 
+  {
+    facing = 2;
+    idleTimer = 0;
+    isWalking = true;
     if(isTouchingPoint(width / 2, gridSize * 1.5) &&
       hasTopRoom() && mobArr.isEmpty() && legMob == null)
     { 
@@ -69,6 +75,8 @@ public class Player
   }
   public void moveDown()
   {
+    facing = 0;
+    isWalking = true;
     if(isTouchingPoint(width / 2, height - gridSize * 1.5) &&
       hasBottomRoom() && mobArr.isEmpty() && legMob == null)
     { 
@@ -99,6 +107,9 @@ public class Player
   }
   public void moveLeft()
   {
+    facing = 3;
+    idleTimer = 0;
+    isWalking = true;
     if(isTouchingPoint(gridSize * 1.5, height / 2) &&
       hasLeftRoom() && mobArr.isEmpty() && legMob == null)
     { 
@@ -120,6 +131,9 @@ public class Player
   }
   public void moveRight()
   {
+    facing = 1;
+    idleTimer = 0;
+    isWalking = true;
     if(isTouchingPoint(width - gridSize * 1.5, height / 2) &&
       hasRightRoom() && mobArr.isEmpty() && legMob == null)
     { 
@@ -192,36 +206,35 @@ public class Player
   
   public void chemistryUpgrade(int level)
   {
-    regenPercentage = 1 + 2 * level;
+    regenPosibility = 1 + 2 * level;
   }
   
   public void shoot()
   {
     if(transitionTimer > 0 || cutScene.getCutSceneType() != null
-      || isPaused) { return; }
-    if(isShooting)
+      || isPaused || !isShooting) { return; }
+    idleTimer = 0;
+    if(playerAmmos > 0)
     {
-      if(playerAmmos > 0)
-      {
-        spreadShoot(isBounces[weapon.getWeaponLevel()]);
-        GunShootSound.Play();
-        playerAmmos -= 1;
-        if(playerAmmos <= 0) { isReloading = true; }
-      }
-      isShooting = false;
+      spreadShoot(isBounces[weapon.getWeaponLevel()]);
+      GunShootSound.Play();
+      playerAmmos -= 1;
+      if(playerAmmos <= 0) { isReloading = true; }
     }
+    isShooting = false;
   }
   
   private void spreadShoot(boolean[] isBounce)
   {
     int steps = isBounce.length;
     float centerX = playerX + playerSize / 2, centerY = playerY + playerSize / 2;
-    float targetAngle = atan2(mouseY - centerY, mouseX - centerX), spreadAngle = PI / 8;
+    float targetAngle = atan2(mouseY - centerY, mouseX - centerX), spreadAngle = PI / 13;
     for(int i = 0; i < steps; i++)
     {
       float thisAngle = targetAngle + (i - (steps - 1) / 2.0f) * spreadAngle;
       bulletArr.add(
-        new Bullet(centerX - 15, centerY - 15,
+        new Bullet(centerX  + gridSize * 0.75 * cos(targetAngle) - 15,
+          centerY + gridSize * 0.75 * sin(targetAngle) - 15,
           centerX + gridSize * 2 * cos(thisAngle) - 15,
           centerY + gridSize * 2 * sin(thisAngle) - 15,
           bulletDamage, isBounce[i]? 2 : 0, TargetType.MOBS));
@@ -246,7 +259,9 @@ public class Player
   public void renderPlayer()
   {
     noStroke();
-    image(playerImage, playerX, playerY, playerSize, playerSize);
+    int thisImageIndex = (isWalking && frameCount % 20 < 10)? facing * 2 + 1 : facing * 2;
+    if(idleTimer > 60 && idleTimer % 40 < 20) thisImageIndex = 1;
+    image(playerImages[thisImageIndex], playerX, playerY, playerSize, playerSize);
     if(hitTimer > 0)
     {
       blendMode(SUBTRACT);
@@ -257,7 +272,7 @@ public class Player
         if(hitTimer % 4 < 2) { tint(#071034); }
         else { tint(#0F226A); }
       }
-      image(playerImage, playerX, playerY, playerSize, playerSize);
+      image(playerImages[thisImageIndex], playerX, playerY, playerSize, playerSize);
       noTint();
       blendMode(BLEND);
     }
@@ -305,17 +320,27 @@ public class Player
   public float getPlayerY() { return playerY; }
   public float getPlayerSize() { return playerSize; }
   public int getMaxPlayerHealth() { return maxPlayerHealth; }
-  public int getRegenPercentage() { return regenPercentage; }
+  public int getRegenPosibility() { return regenPosibility; }
+  public int getFacing() { return facing; }
+  public boolean isLowHealth() { return playerHealth < maxPlayerHealth * 0.2; }
   
   public void setPlayerX(float inputValue) { this.playerX = inputValue; }
   public void setPlayerY(float inputValue) { this.playerY = inputValue; }
+  public void setFacing(int inputValue) { this.facing = inputValue; }
   public void gotHit() { if(hitTimer == 0) { hitTimer = vulnerDuration; }}
   public void updateHitTimer() { hitTimer = max(hitTimer - 1, 0); }
+  public void updateIdleTimer()
+  {
+    idleTimer += 1;
+    if(idleTimer > 100) { idleTimer = 61; }
+  }
+  public void resetIsWalking() { isWalking = false; }
   public void reload()
   {
-    if(playerAmmos != maxAmmos)
+    if(playerAmmos != maxAmmos && !isReloading)
     {
       this.isReloading = true;
+      ButtonSound.Play();
     }
   }
   public void addPlayerHealth(int inputValue)
@@ -339,7 +364,11 @@ public class Player
     }
     float centerX = playerX + playerSize / 2,
       centerY = playerY + playerSize / 2;
-    if(inputValue > 0) { particleHandler.addHealing(centerX, centerY); }
+    if(inputValue > 0)
+    {
+      particleHandler.addHealing(centerX, centerY);
+      HealingSound.Play();
+    }
     else { particleHandler.addBleed(centerX, centerY); }
   }
 }
@@ -354,8 +383,8 @@ public class Weapon
   
   public Weapon()
   {
-    this.weaponSize = gridSize * 0.75;
-    this.holdDistance = gridSize * 0.5;
+    this.weaponSize = gridSize * 0.6;
+    this.holdDistance = gridSize * 0.9;
     updateWeapon();
   }
 
@@ -364,16 +393,17 @@ public class Weapon
     weaponX = player.getPlayerX() + player.getPlayerSize() / 2;
     weaponY = player.getPlayerY() + player.getPlayerSize() / 2;
     angle = atan2(mouseY - weaponY, mouseX - weaponX);
+    weaponY -= sqrt(abs(23 - frameCount % 46) * 1.2);
   }
 
   public void renderWeapon()
   {
     pushMatrix();
     pushStyle();
-    translate(weaponX, weaponY);
-    rotate(angle);
-    if(abs(angle) > HALF_PI) { scale(1, -1); }
-    translate(holdDistance, 0);
+    translate(weaponX + holdDistance * cos(angle), weaponY + holdDistance * sin(angle));
+    //rotate(angle);
+    //if(abs(angle) > HALF_PI) { scale(1, -1); }
+    //translate(holdDistance, 0);
     PImage currentImage = weaponImages[weaponLevel];
     imageMode(CENTER);
     if(currentImage != null) { image(currentImage, 0, 0, weaponSize, weaponSize); }
