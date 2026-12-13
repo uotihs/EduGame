@@ -158,8 +158,10 @@ public class QuizUI {
       diffBut[i].printButton( 5 ,107, 71, 30, 138, 108, 76 , 25 , 0 , 0 , 0);
 
       if(diffBut[i].checkmouse())
+      {
         chozenDiff = i;
-      
+        QuestionShowSound.Play();
+      }
 
     }
     popStyle();
@@ -200,12 +202,14 @@ public class QuizUI {
       println("O");
       applyUpgrade(roomType);
       player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.2));
+      RewardSound.Play();
       cutScene.correct(roomType, quiz.getChozenDiff());
     }
     else
     {
       println("X");
       player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.05));
+      WrongSound.Play();
       cutScene.wrong();
     }
   }

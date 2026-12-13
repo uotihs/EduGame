@@ -26,6 +26,7 @@ public class Mob
     this.mobType = (roomDisData[currentRow][currentColumn] / 10 - 1) * 2;
     updateRC();
     updatePath();
+    MobSummonSound.Play();
   }
 
   public void move()
@@ -170,6 +171,7 @@ public class Mob
             player.playerX + player.getPlayerSize() / 2 - 15,
             player.playerY + player.getPlayerSize() / 2 - 15,
             10, 1, TargetType.PLAYER));
+        MobAttackSound.Play();
         attackCooldown = 60;
       }
     }
@@ -435,7 +437,7 @@ public class Mob
   public void addMobHealth(int inputValue)
   {
     this.mobHealth = min(max(mobHealth + inputValue, 0), initMobHealth);
-    if(this.mobHealth == 0) MonsterDieSound.Play();
+    if(this.mobHealth == 0) MobDieSound.Play();
     particleHandler.addBleed(mobX + mobSize / 2, mobY + mobSize / 2);
   }
   public void addAttackCooldown(int inputValue)
@@ -549,6 +551,7 @@ public class Boss
         10, 1, TargetType.PLAYER)); 
     }
     shakeTimer = 10;
+    GroundSlamSound.Play();
   }
   
   private void narrowRangeAttack()
@@ -573,6 +576,7 @@ public class Boss
         10, 1, TargetType.PLAYER));
     }
     narrowBurstLeft -= 1;
+    MobAttackSound.Play();
   }
   
   private void bounceBulletAttack()
@@ -589,6 +593,7 @@ public class Boss
         centerBossX + cos(thisAngle), centerBossY + sin(thisAngle),
         10, 2, TargetType.PLAYER));
     }
+    MobAttackSound.Play();
   }
   
   private void traceBulletAttack()
@@ -608,6 +613,7 @@ public class Boss
       centerBossX + cos(thisAngle), centerBossY + sin(thisAngle),
       10, 1, TargetType.PLAYER));
     traceBulletsLeft -= 1;
+    MobAttackSound.Play();
   }
   
   private void summonMobs()
@@ -635,6 +641,8 @@ public class Boss
   {
     isCharging = true;
     legMob.setMobSpeed(10);
+    shakeTimer = 10;
+    GroundSlamSound.Play();
   }
   
   private void healing()
@@ -645,6 +653,7 @@ public class Boss
     particleHandler.addHealing(
         gridSize * 3 + gridSize * 5 * ((float)legMob.getMobHealth() / legMob.getInitMobHealth()),
         gridSize * (7.0 / 16) + gridSize / 8);
+    HealingSound.Play();
   }
   
   public void teleportToLegMob()

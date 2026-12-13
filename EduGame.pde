@@ -35,17 +35,20 @@ basicScenePauseUI bsPUI;
 basicSceneUI bsUI;
 Particles particleHandler;
 
-PImage backgroundImage, playerImage, bossHealthBarFrame, miniMapImage, cursorImage;
-PImage[] tiles = new PImage[16], bulletImages = new PImage[6], pauseButtonImages = new PImage[3],
-  mobImages = new PImage[18], weaponImages = new PImage[4], text = new PImage[7];
+PImage backgroundImage, bossHealthBarFrame, miniMapImage, cursorImage;
+PImage[] tiles = new PImage[16], playerImages = new PImage[8], bulletImages = new PImage[6],
+  pauseButtonImages = new PImage[3], mobImages = new PImage[18],
+  weaponImages = new PImage[4], text = new PImage[7];
 PFont mandarinFont;
 
-Music PlayerHurtSound, MonsterHurtSound, RewardSound,
-  MonsterDieSound, GunShootSound, BackGroundMusic;
+Music PlayerHurtSound, MonsterHurtSound, RewardSound, WrongSound, ButtonSound,
+  TypewritterSound, PlayerDieSound, PlayerFootstepSound, MobDieSound, MobSummonSound,
+  MobAttackSound, GunShootSound, GroundSlamSound, FinalDoorSound, BackGroundMusic,
+  QuestionShowSound, HealingSound;
 
 //dev testing mode
 static boolean devMode = false;
-final int devR = 2, devC = 4;
+final int devR = 2, devC = 2, devDmg = 10;
 
 public void settings()
 {
@@ -83,7 +86,8 @@ void draw()
   renderBackground();
   renderDoors();
   renderObstacles();
-  
+
+  player.resetIsWalking();
   if(!isPaused && transitionTimer <= 0)
   {
     shakeTimer = max(shakeTimer - 1, 0);
@@ -92,6 +96,7 @@ void draw()
     player.shoot();
     player.updateReloadTimer();
     player.updateHitTimer();
+    player.updateIdleTimer();
     weapon.updateWeapon();
   
     mobsMove();
@@ -103,14 +108,15 @@ void draw()
   }
   renderBullets();
   renderMobs();
-  player.renderPlayer();
   weapon.renderWeapon();
+  player.renderPlayer();
   showHint();
   renderBossHealthBar();
   if(!isPaused && transitionTimer <= 0) { particleHandler.move(); }
   popMatrix();
   
-  if(isPaused && cutScene.cutSceneType == null) { renderMask(); }
+  if(player.isLowHealth()) { renderLowHealthEffect(); }
+  if(isPaused && cutScene.cutSceneType == null) { renderPauseMask(); }
   if(quiz.current == null) { bsUI.printUI(); }
   if(transitionTimer > 0)
   {

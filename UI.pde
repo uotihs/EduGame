@@ -181,6 +181,7 @@ public class Button{
           if(!mousePressed && this.pressed)
           {
             this.pressed = false;
+            ButtonSound.Play();
             return true;
           }
           this.onit = true;
@@ -194,7 +195,8 @@ public class Button{
         if(!mousePressed)this.pressed = false;
         return false;
       }
-  
+      
+  public void setButtonWord(String inputStr) { this.word = inputStr;} 
 }
 
 

@@ -2,6 +2,7 @@
 public class Particles
 {
   ArrayList<Particle> particleArr = new ArrayList<Particle> ();
+  boolean isParticleEnable = true;
   
   public Particles() {}
   
@@ -106,12 +107,14 @@ public class Particles
   
   public void addBulletTrace(float centerX, float centerY)
   {
+    if(!isParticleEnable) { return; }
     particleArr.add(new Particle(centerX, centerY, 0, 0, 10, ParticleType.BULLET_TRACE));
   }
   
   public void addBulletSpark(float centerX, float centerY,
     float bulletStepX, float bulletStepY)
   {
+    if(!isParticleEnable) { return; }
     float bounceAngle = atan2(-bulletStepY, -bulletStepX);
     
     for(int i = 0; i < 8; i++)
@@ -127,6 +130,7 @@ public class Particles
   
   public void addHealing(float centerX, float centerY)
   {
+    if(!isParticleEnable) { return; }
     int count = 6;
     float angleStep = TWO_PI / count,
       startAngle = random(TWO_PI);
@@ -149,6 +153,7 @@ public class Particles
   
   public void addBleed(float centerX, float centerY)
   {
+    if(!isParticleEnable) { return; }
     for(int i = 0; i < 4; i++)
     {
       float angle = random(TWO_PI), distance = 10 * sqrt(random(1));
@@ -165,6 +170,7 @@ public class Particles
   
   public void addMobSummon(float centerX, float centerY)
   {
+    if(!isParticleEnable) { return; }
     ring(centerX, centerY, 10, ParticleType.MOB_SUMMON);
 
     for(int i = 0; i < 14; i++)
@@ -183,6 +189,7 @@ public class Particles
   
   public void addMobDie(float centerX, float centerY)
   {
+    if(!isParticleEnable) { return; }
     ring(centerX, centerY, 12, ParticleType.MOB_DIE);
 
     for(int i = 0; i < 16; i++)
@@ -228,6 +235,11 @@ public class Particles
   
   public void move()
   {
+    if(!isParticleEnable)
+    {
+      particleArr.clear();
+      return; 
+    }
     updateParticles();
     clearDoneParticles();
     renderParticles();
@@ -254,5 +266,8 @@ public class Particles
     particleArr.removeIf(particle -> particle.isDone());
   }
   
+  public boolean getIsParticleEnable() { return isParticleEnable; }
+  
   public void clearParticles() { this.particleArr = new ArrayList<Particle> (); }
+  public void flipIsParticleEnable() { this.isParticleEnable = !isParticleEnable; }
 }

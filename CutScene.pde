@@ -18,14 +18,14 @@ public class CutScene
     public void setCardText(String inputString) { this.cardText = inputString; }
   }
   
-  CutSceneType cutSceneType = null;
-  int cutSceneTimer = 0, cardIndex = 0;
-  boolean canContinue = false;
+  private CutSceneType cutSceneType = null;
+  private int cutSceneTimer = 0, cardIndex = 0, preLength = 0;
+  private boolean canContinue = false;
   
   CutSceneCard upgradeCard = new CutSceneCard("", "", 80);
   String[] physicsUpgradeText = {"能夠以 ", "% 血量復活一次"};
   String[] mathUpgradeText = {"受傷無敵時間增加", "最大子彈量增加\n換彈時間減少", "最大血量增加"};
-  String chemistryUpgradeText = "子彈擊中回血 ";
+  String[] chemistryUpgradeText = {"子彈擊中有 ", "% 機率回血"};
   CutSceneCard gameOverCard = new CutSceneCard("：Game Over", "挑戰失敗..."+
     "\n一覺醒來什麼都記不得了\n期末考哭哭", 80),
     winCard = new CutSceneCard("：You Won", "挑戰成功！"+
@@ -136,6 +136,7 @@ public class CutScene
       fill(255, 250, 210, flashAlpha);
       rect(0, 0, width, height);
     }
+    if(cutSceneTimer == 1) { RewardSound.Play(); }
     renderMovieFrame();
   }
   
@@ -197,6 +198,8 @@ public class CutScene
       float flashAlpha = 220 * flashProgress;
       fill(255, 250, 210, flashAlpha);
       rect(0, 0, width, height);
+      if(cutSceneTimer == 30) { MobSummonSound.Play(); }
+      else if(cutSceneTimer == 25) { GroundSlamSound.Play(); }
     }
   }
   
@@ -279,7 +282,7 @@ public class CutScene
     pushMatrix();
     translate(g1[0], g1[1]);
     rotate(g1[2]);
-    image(playerImage, 0, 0, gridSize * 2, gridSize * 2);
+    image(playerImages[0], 0, 0, gridSize * 2, gridSize * 2);
     popMatrix();
     
     pushMatrix();
@@ -357,6 +360,11 @@ public class CutScene
 
     float progress = 1.0 - ((float)cutSceneTimer / thisCard.getCardDuration());
     int nowLength = (int)(constrain(progress, 0, 1) * fullText.length());
+    if(nowLength != preLength)
+    {
+      preLength = nowLength;
+      TypewritterSound.Play();
+    }
     String[] visibleLines = split(fullText.substring(0, nowLength), "\n");
 
     textAlign(LEFT, CENTER);
@@ -401,8 +409,8 @@ public class CutScene
     }
     else if(subject == 3)
     {
-      thisString += chemistryUpgradeText +  
-        (1 + 2 * level) + "%";
+      thisString += chemistryUpgradeText[0] +  
+        (1 + 2 * level) + chemistryUpgradeText[1];
     }
     upgradeCard.setCardText(thisString);
   }
@@ -422,6 +430,7 @@ public class CutScene
   {
     if(cutSceneType == CutSceneType.FINAL_DOOR_DISPLAY
       || cutSceneType == CutSceneType.BOSS_INTRO || cutSceneType == null) { return; }
+    ButtonSound.Play();
     if(cutSceneTimer != 0) { cutSceneTimer = 0; }
     else { canContinue = true; }
   }

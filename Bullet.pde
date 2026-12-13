@@ -94,8 +94,10 @@ public class Bullet
           MonsterHurtSound.Play();
           mob.addMobHealth(bulletDamage * -1);
           mob.gotHit();
-          player.addPlayerHealth(
-            int(player.getMaxPlayerHealth() * player.getRegenPercentage() / 100.0f));
+          if(int(random(100)) < player.getRegenPosibility())
+          {
+            player.addPlayerHealth(int(player.getMaxPlayerHealth() * 0.1));
+          }
           hasHit = HitResult.HIT_TARGET;
           break;
       }
