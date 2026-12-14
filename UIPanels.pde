@@ -115,6 +115,7 @@ class basicScenePauseUI
   public SliderBar musicSoundBar;
   public SliderBar effectSoundBar;
   public Button particleButton;
+  public Button shakeButton;
 
   public basicScenePauseUI(int wid,int hei)
   {
@@ -126,6 +127,7 @@ class basicScenePauseUI
       hei / 2 - hei / 6 - hei / 12 + hei / 12 ,wid / 2,hei / 24);
     
     particleButton = new Button("粒子：開啟",wid/3-wid/15+10,hei/2-hei/15,wid/8+50,hei/12);
+    shakeButton = new Button("震動：開啟",wid/3+wid/7+10,hei/2-hei/15,wid/8+50,hei/12);
   }
 
   public void printUI()
@@ -171,6 +173,13 @@ class basicScenePauseUI
           "粒子：開啟" : "粒子：關閉");
       }
       particleButton.printButton(5, 99 , 75 , 47 ,255 , 255 , 255, 20 ,99 , 75 , 47);
+      
+      if(shakeButton.checkmouse())
+      {
+        isShakeEnable = !isShakeEnable;
+        shakeButton.setButtonWord(isShakeEnable? "震動：開啟" : "震動：關閉");
+      }
+      shakeButton.printButton(5, 99 , 75 , 47 ,255 , 255 , 255, 20 ,99 , 75 , 47);
     }
     popStyle();
   }
