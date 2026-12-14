@@ -216,6 +216,7 @@ public void focus()
 
 public void shake()
 {
+  if(!isShakeEnable) { return; }
   if(shakeTimer > 0)
   {
     float delta = sqrt(shakeTimer);
@@ -738,6 +739,34 @@ public void renderDoors()
   if(currentRow == 2 && currentColumn == 2)
   {
     image(tiles[bossKilled + 12], gridSize * 5, 0, gridSize, gridSize);
+  }
+  if(roomDisData[currentRow][currentColumn] % 10 == 3 && mobArr.isEmpty() && legMob == null)
+  {
+    float portalX = 0, portalY = 0;
+    switch(roomDisData[currentRow][currentColumn] / 10)
+    {
+      case 1:
+        portalX = width / 2;
+        portalY = gridSize / 2;
+        break;
+      case 2:
+        portalX = width - gridSize / 2;
+        portalY = height / 2;
+        break;
+      case 3:
+        portalX = width / 2;
+        portalY = height - gridSize / 2;
+        break;
+    }
+    pushMatrix();
+    pushStyle();
+    translate(portalX, portalY);
+    rotate(frameCount % 32 / 8 * (PI / 2));
+    imageMode(CENTER);
+    float portalSize = gridSize + 2 + sqrt(abs(30 - frameCount % 60));
+    image(tiles[16], 0, 0, portalSize, portalSize);
+    popStyle();
+    popMatrix();
   }
 }
 

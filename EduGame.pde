@@ -15,7 +15,7 @@ int currentRow = 2, currentColumn = 2, bossKilled = 0,
   transitionTimer = 0, clickTimer = 0, shakeTimer = 0;
 
 boolean isFirst = true, up = false, down = false, left = false,
-  right = false, isShooting = false, isPaused = false;
+  right = false, isShooting = false, isPaused = false, isShakeEnable = true;
 boolean[] chestLooted = {false, false, false};
 
 boolean[] obsArr;
@@ -36,7 +36,7 @@ basicSceneUI bsUI;
 Particles particleHandler;
 
 PImage backgroundImage, bossHealthBarFrame, miniMapImage, cursorImage;
-PImage[] tiles = new PImage[16], playerImages = new PImage[8], bulletImages = new PImage[6],
+PImage[] tiles = new PImage[17], playerImages = new PImage[8], bulletImages = new PImage[6],
   pauseButtonImages = new PImage[3], mobImages = new PImage[18],
   weaponImages = new PImage[4], text = new PImage[7];
 PFont mandarinFont;
@@ -48,7 +48,7 @@ Music PlayerHurtSound, MonsterHurtSound, RewardSound, WrongSound, ButtonSound,
 
 //dev testing mode
 static boolean devMode = false;
-final int devR = 2, devC = 2, devDmg = 10;
+final int devR = 2, devC = 4, devDmg = 100;
 
 public void settings()
 {
